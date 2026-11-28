@@ -1,0 +1,49 @@
+{
+  "n_markets": 8,
+  "mean_total_return": -0.03464417435344355,
+  "median_total_return": -0.4650308185340052,
+  "mean_sharpe_per_bar": 0.020430836498386677,
+  "cross_market_sharpe": -0.027732633860402096,
+  "per_market": {
+    "syn-032": {
+      "total_return": 0.15429660441042703,
+      "sharpe_per_bar": 0.03986471209313823,
+      "n_bars": 209
+    },
+    "syn-033": {
+      "total_return": -1.0,
+      "sharpe_per_bar": 0.024347446225152412,
+      "n_bars": 209
+    },
+    "syn-034": {
+      "total_return": 0.06993836293198963,
+      "sharpe_per_bar": 0.033072401796106266,
+      "n_bars": 209
+    },
+    "syn-035": {
+      "total_return": -1.0,
+      "sharpe_per_bar": -0.04409150576805559,
+      "n_bars": 209
+    },
+    "syn-036": {
+      "total_return": -1.0,
+      "sharpe_per_bar": -0.0679535070856771,
+      "n_bars": 209
+    },
+    "syn-037": {
+      "total_return": -1.0,
+      "sharpe_per_bar": -0.014602034179683485,
+      "n_bars": 209
+    },
+    "syn-038": {
+      "total_return": 2.375653964442799,
+      "sharpe_per_bar": 0.13409201876325652,
+      "n_bars": 209
+    },
+    "syn-039": {
+      "total_return": 1.1229576733872357,
+      "sharpe_per_bar": 0.05871716014285617,
+      "n_bars": 209
+    }
+  }
+}

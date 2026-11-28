@@ -1,0 +1,6 @@
+train: n=7552 IC(H=4) lm=+0.0180 sf=-0.0273 mom=-0.0051
+train: corr lm~sf=+0.487 lm~mom=+0.658 sf~mom=+0.443
+train: |lm|==5 frac=0.0000 |sf|==5 frac=0.0000
+eval: n=1888 IC(H=4) lm=-0.0524 sf=-0.0721 mom=-0.0232
+eval: corr lm~sf=+0.509 lm~mom=+0.605 sf~mom=+0.377
+eval: |lm|==5 frac=0.0000 |sf|==5 frac=0.0000

@@ -1,0 +1,2 @@
+buy_and_hold {"mean_total_return": 0.1098, "median": -0.465, "mean_sharpe_per_bar": 0.0214, "xmkt_sharpe": 0.0756, "per_mkt": [0.154, -1.0, 0.07, -1.0, -1.0, -1.0, 2.376, 2.278]}
+flat {"mean_total_return": 0.0, "median": 0.0, "mean_sharpe_per_bar": 0.0, "xmkt_sharpe": 0, "per_mkt": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}
