@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import importlib
-
 import numpy as np
 import pandas as pd
 import pytest
@@ -43,14 +41,20 @@ def _fresh_registry():
     """
     import sys
 
-    import polymarket_gym.features as features
+    from polymarket_gym import features
+    from polymarket_gym.features import registry
 
+    # Keep ``base`` / ``registry`` loaded: evicting ``registry`` would make
+    # re-imported feature modules register into a fresh, orphaned dict while
+    # ``features._REGISTRY`` (and the ``_discovered`` flag) still point at the
+    # old module's state.
     for mod_name in list(sys.modules):
-        if mod_name.startswith("polymarket_gym.features."):
+        leaf = mod_name.rsplit(".", 1)[-1]
+        if mod_name.startswith("polymarket_gym.features.") and leaf not in {"base", "registry"}:
             del sys.modules[mod_name]
-    features._REGISTRY.clear()
-    features._discovered = False
-    features.discover()
+    registry._REGISTRY.clear()
+    registry._discovered = False
+    registry.discover()
     return features
 
 
