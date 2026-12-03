@@ -1,0 +1,44 @@
+{
+  "baseline_s0": {
+    "n_markets": 8,
+    "mean_return": -0.08904542835298417,
+    "median_return": -0.3923904903562475,
+    "mean_episode_sharpe": -0.44395878802934685,
+    "hit_rate": 0.375
+  },
+  "baseline_s1": {
+    "n_markets": 8,
+    "mean_return": 0.23319901084002337,
+    "median_return": 0.09576968559572811,
+    "mean_episode_sharpe": 0.36067735546956253,
+    "hit_rate": 0.625
+  },
+  "baseline_s2": {
+    "n_markets": 8,
+    "mean_return": -0.01929774143094773,
+    "median_return": 0.12330456370572826,
+    "mean_episode_sharpe": 0.05587499937673912,
+    "hit_rate": 0.625
+  },
+  "logitflow_s0": {
+    "n_markets": 8,
+    "mean_return": 0.0,
+    "median_return": 0.0,
+    "mean_episode_sharpe": 0.0,
+    "hit_rate": 0.0
+  },
+  "logitflow_s1": {
+    "n_markets": 8,
+    "mean_return": -0.15486416361714883,
+    "median_return": -0.0048305873713452374,
+    "mean_episode_sharpe": -0.30277239631871244,
+    "hit_rate": 0.5
+  },
+  "logitflow_s2": {
+    "n_markets": 8,
+    "mean_return": -0.18962297860047622,
+    "median_return": -0.06485562163328501,
+    "mean_episode_sharpe": -0.35961767188037924,
+    "hit_rate": 0.375
+  }
+}
