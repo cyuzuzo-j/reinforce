@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import importlib
-
 import numpy as np
 import pandas as pd
 import pytest
@@ -43,14 +41,18 @@ def _fresh_registry():
     """
     import sys
 
-    import polymarket_gym.features as features
+    from polymarket_gym import features
+    from polymarket_gym.features import registry
 
+    keep = {"polymarket_gym.features.registry", "polymarket_gym.features.base"}
     for mod_name in list(sys.modules):
-        if mod_name.startswith("polymarket_gym.features."):
+        if mod_name.startswith("polymarket_gym.features.") and mod_name not in keep:
             del sys.modules[mod_name]
-    features._REGISTRY.clear()
-    features._discovered = False
-    features.discover()
+    # `_discovered` lives on the registry module; resetting a copy on the
+    # package is a no-op and left the registry permanently empty.
+    registry._REGISTRY.clear()
+    registry._discovered = False
+    registry.discover()
     return features
 
 
@@ -120,7 +122,9 @@ def test_extra_features_extend_observation_space(in_memory_feed_factory):
     bars = make_two_phase_bars(120, open_price=0.4, close_price=0.6)
 
     env_a = PolymarketDirectionalEnv(config=base, feed=in_memory_feed_factory(bars))
-    env_b = PolymarketDirectionalEnv(config=enriched, feed=in_memory_feed_factory(bars, cfg=enriched))
+    env_b = PolymarketDirectionalEnv(
+        config=enriched, feed=in_memory_feed_factory(bars, cfg=enriched)
+    )
     assert env_a.observation_space["window"].shape == (8, N_WINDOW_FEATURES)
     assert env_b.observation_space["window"].shape == (8, N_WINDOW_FEATURES + 2)
 
