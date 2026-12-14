@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import importlib
-
 import numpy as np
 import pandas as pd
 import pytest
@@ -43,13 +41,17 @@ def _fresh_registry():
     """
     import sys
 
-    import polymarket_gym.features as features
+    from polymarket_gym import features
+    from polymarket_gym.features import registry
 
+    # Keep ``base``/``registry`` loaded: the package re-exports their objects,
+    # so reloading them would split state between two module copies.
+    keep = {"polymarket_gym.features.base", "polymarket_gym.features.registry"}
     for mod_name in list(sys.modules):
-        if mod_name.startswith("polymarket_gym.features."):
+        if mod_name.startswith("polymarket_gym.features.") and mod_name not in keep:
             del sys.modules[mod_name]
-    features._REGISTRY.clear()
-    features._discovered = False
+    registry._REGISTRY.clear()
+    registry._discovered = False
     features.discover()
     return features
 
