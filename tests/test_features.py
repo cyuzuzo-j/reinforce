@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import importlib
-
 import numpy as np
 import pandas as pd
 import pytest
@@ -43,13 +41,16 @@ def _fresh_registry():
     """
     import sys
 
-    import polymarket_gym.features as features
+    from polymarket_gym import features
+    from polymarket_gym.features import registry
 
+    keep = {"polymarket_gym.features.base", "polymarket_gym.features.registry"}
     for mod_name in list(sys.modules):
-        if mod_name.startswith("polymarket_gym.features."):
+        if mod_name.startswith("polymarket_gym.features.") and mod_name not in keep:
             del sys.modules[mod_name]
     features._REGISTRY.clear()
-    features._discovered = False
+    # ``discover`` reads the flag on the registry module, not the package.
+    registry._discovered = False
     features.discover()
     return features
 
