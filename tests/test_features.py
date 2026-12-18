@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import importlib
-
 import numpy as np
 import pandas as pd
 import pytest
@@ -37,19 +35,23 @@ def window_history(bars_df):
 
 
 def _fresh_registry():
-    """Re-import the features package so each test starts with a clean registry.
+    """Re-import feature modules so each test starts with a clean registry.
 
-    Lets us assert isolation properties without interference between tests.
+    ``base`` and ``registry`` are kept (the package holds references to them);
+    only leaf feature modules are evicted so their ``@register`` fires again.
+    The ``_discovered`` flag lives in ``registry``, so it is reset there.
     """
     import sys
 
-    import polymarket_gym.features as features
+    from polymarket_gym import features
+    from polymarket_gym.features import registry
 
+    keep = {"polymarket_gym.features.base", "polymarket_gym.features.registry"}
     for mod_name in list(sys.modules):
-        if mod_name.startswith("polymarket_gym.features."):
+        if mod_name.startswith("polymarket_gym.features.") and mod_name not in keep:
             del sys.modules[mod_name]
-    features._REGISTRY.clear()
-    features._discovered = False
+    registry._REGISTRY.clear()
+    registry._discovered = False
     features.discover()
     return features
 
