@@ -44,14 +44,13 @@ def _fresh_registry():
     from polymarket_gym import features
     from polymarket_gym.features import registry
 
-    # Evict only the feature modules; ``base``/``registry`` must stay so that
-    # every importer (e.g. ``spaces.py``) keeps pointing at the same registry.
     keep = {"polymarket_gym.features.base", "polymarket_gym.features.registry"}
     for mod_name in list(sys.modules):
         if mod_name.startswith("polymarket_gym.features.") and mod_name not in keep:
             del sys.modules[mod_name]
     features._REGISTRY.clear()
-    registry._discovered = False  # the flag lives in the registry module
+    # The discovery flag lives in the registry module, not the package namespace.
+    registry._discovered = False
     features.discover()
     return features
 
