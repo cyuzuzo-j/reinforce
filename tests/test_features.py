@@ -44,12 +44,16 @@ def _fresh_registry():
     import sys
 
     import polymarket_gym.features as features
+    import polymarket_gym.features.registry as registry
 
+    # Keep ``base``/``registry`` alive: re-importing them would create a second
+    # ``_REGISTRY`` dict that feature modules write into but ``build`` never reads.
+    keep = {"polymarket_gym.features.base", "polymarket_gym.features.registry"}
     for mod_name in list(sys.modules):
-        if mod_name.startswith("polymarket_gym.features."):
+        if mod_name.startswith("polymarket_gym.features.") and mod_name not in keep:
             del sys.modules[mod_name]
-    features._REGISTRY.clear()
-    features._discovered = False
+    registry._REGISTRY.clear()
+    registry._discovered = False
     features.discover()
     return features
 
