@@ -49,7 +49,7 @@ def _fresh_registry():
         if mod_name.startswith("polymarket_gym.features.") and mod_name not in keep:
             del sys.modules[mod_name]
     features._REGISTRY.clear()
-    # ``discover`` reads the flag on the registry module, not the package.
+    # The discovery flag lives in the registry module, not the package namespace.
     registry._discovered = False
     features.discover()
     return features

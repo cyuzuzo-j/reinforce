@@ -1,65 +1,75 @@
-# Daily Feature Plan — 2026-12-16
+# Daily Feature Plan — 2026-12-20: `logit_vwap_pressure`
 
-## Historical context (STATE 1 summary)
+## 0. Historical context (what is NOT being repeated)
 
-Registered features at start of day (`polymarket_gym/features/`):
-
-| name | space | hyper-params | normalisation |
+| Registered feature | Space | Inputs | Hyper-params |
 |---|---|---|---|
-| `sma_close` | raw price | window=10 | none (price level) |
-| `log_return_momentum` | log price | lookback=5 | none |
-| `rsi` | raw price | window=14 | bounded [0,1] |
-| `macd` | raw price | 12/26/9 EWM | / close |
-| `bollinger_bands` | raw price | 20, 2σ | / close |
-| `atr` | raw price | 14 | / close |
+| `sma_close` | linear price | close | window=10 |
+| `log_return_momentum` | log price | close | lookback=5 |
+| `rsi` | linear Δprice | close | window=14 |
+| `macd` | linear price | close | 12/26/9 EWM |
+| `bollinger_bands` | linear price | close | 20, 2σ |
+| `atr` | linear price | high/low/close | 14 |
 
-No `experiment/feature-eng-*` branch exists yet; this is the first iteration.
-Gap: **every** existing feature works in raw- or log-price space. Polymarket YES prices
-are probabilities bounded in (0,1); a 1¢ move at p=0.50 and at p=0.98 carry wildly
-different information, and none of the existing momentum signals are scaled by the
-local volatility regime.
+Every existing feature is a transform of the *price path only*. None uses the
+`volume_usd / volume_tokens` cross-ratio, and none works in **logit
+(probability-odds) space**, which is the natural geometry of a bounded
+binary-outcome price. Today's feature is a cross-feature ratio in a new space.
 
-## Proposed feature: `logit_momentum_z`
+Side observation: `macd`, `bollinger_bands` and `atr` write columns whose names
+differ from their registry `name`, so `spaces._extra_features_block` rejects
+them. They are unusable through `--extra-features` today. Not fixed here (out of
+scope, flagged in EVALUATION_README).
 
-Let ε = 1e-4, k = 6 (momentum horizon), n = 48 (vol window), m = 12 (min periods).
+## 1. Mathematical definition
 
-1. Log-odds: ℓ_t = ln( p̃_t / (1 − p̃_t) ),  p̃_t = clip(p_t, ε, 1 − ε)
-2. Log-odds return: r_t = ℓ_t − ℓ_{t−1}
-3. k-bar momentum: M_t = Σ_{i=0}^{k−1} r_{t−i} = ℓ_t − ℓ_{t−k}
-4. Trailing (causal) volatility: σ_t = std( r_{t−n+1..t} ),  `rolling(n, min_periods=m)`
-5. Feature: z_t = clip( M_t / (σ_t·√k + δ), −5, 5 ),  δ = 1e-6
+Per bar *t*, with ε = 1e-4:
 
-z_t is a time-series momentum **t-statistic in log-odds space** — a cross-feature ratio of
-momentum to its own trailing noise level.
+1. Bar VWAP (YES-token units):
+   `vwap_t = volume_usd_t / volume_tokens_t` if `volume_tokens_t > 0`, else NaN.
+2. Clip into the open simplex: `p ↦ clip(p, ε, 1-ε)` for both `vwap_t` and `close_t`.
+3. Logit gap ("pressure"):
+   `d_t = logit(close_t) - logit(vwap_t)`, `logit(p) = ln(p / (1-p))`.
+4. Imputation (explicit): empty bars have no VWAP → `d_t = NaN` → **set to 0**
+   (no trades ⇒ no intrabar pressure; deliberately *not* forward-filled because
+   carrying stale pressure into idle bars would fabricate signal).
+5. Causal rolling standardisation (window W = 48, min_periods = 8):
+   `z_t = (d_t - mean(d_{t-W+1..t})) / std(d_{t-W+1..t})`
+   — only past and present bars; no global `.mean()`/`.std()`.
+6. Post-processing: std < 1e-9 or warm-up NaN → forward-fill then 0-fill;
+   finally clip to [-5, 5] and cast to float32.
 
-NaN policy: warm-up rows with < m observations have undefined σ → z is NaN → forward-fill
-(carry last valid causal value), then zero-fill (no information = neutral signal).
+Output column: `logit_vwap_pressure` (name == registry name, so the env accepts it).
 
-## Theoretical edge (alpha)
+## 2. Theoretical edge (alpha)
 
-* **Bounded-support correction.** Under the logit map, a binary-outcome price diffusing as
-  a martingale in probability becomes approximately homoscedastic; raw-price momentum is
-  mechanically compressed near 0/1, so the agent cannot compare signals across price levels.
-* **Regime normalisation.** Dividing by trailing σ separates "a large move in a quiet
-  market" (likely information arrival → continuation / under-reaction, a documented
-  prediction-market anomaly) from "a large move in a noisy market" (likely noise → no edge).
-* **Scale-free.** z is dimensionless and clipped, so the Conv1d extractor sees a
-  well-conditioned input without any global (look-ahead) scaling.
+- `close > vwap` means the bar's volume-weighted trading happened *below* where
+  the bar finished: late-bar buyers lifted price, i.e. aggressive buy-side
+  order flow at the end of the bar. On thin prediction-market CLOBs, informed
+  flow is persistent (Kyle 1985), so intrabar terminal pressure should carry
+  short-horizon continuation in the next bar(s).
+- Logit space: a 1¢ move at p=0.50 and at p=0.97 carry very different
+  information. Logit differences equalise this, making the signal comparable
+  across a market's lifetime and across markets.
+- Rolling z-scoring adapts to each market's micro-structure regime (tick size,
+  liquidity) without looking ahead.
 
-Not a duplicate: `log_return_momentum` uses ln(p) (not logit), k=5, and no volatility
-normalisation.
+## 3. Validation strategy
 
-## Time-series validation strategy
-
-1. **Prefix invariance (no look-ahead).** For every t, the feature computed on
-   `history[:t+1]` equals the feature at row t computed on full history.
-2. **Future-shock test.** Corrupt all closes after t (×random noise); the feature values at
-   rows ≤ t must be bit-identical.
-3. **Forward-target shift test.** On a pure random walk in logit space, the feature must
-   be ~uncorrelated with the *forward* return r_{t+1} (|ρ| < 0.1), while being strongly
-   correlated with the *contemporaneous* momentum — proving it encodes the past, not the
-   shifted target.
-4. **Training.** `scripts/train.py` PPO with `chronological_split` (markets sorted by
-   `end_date`, most recent 20 % held out — no shuffling). Run baseline (no extra features)
-   vs `--extra-features logit_momentum_z` with identical seed / budget, compare eval
-   episode return and per-step Sharpe from the eval monitor.
+1. **Unit / leakage tests** (`tests/test_logit_vwap_pressure.py`):
+   - *Truncation invariance*: feature at bar t computed on `history[:t+1]`
+     equals feature at bar t computed on the full history → future bars cannot
+     affect the past.
+   - *Future-shock test*: perturbing all bars after t leaves values ≤ t unchanged.
+   - *Shifted-target test*: correlation of the feature with a pure-noise
+     future target shifted forward is ~0 and the feature is unchanged when the
+     target column is appended.
+   - NaN-free, bounded, correct shape, zero-volume bars → 0.
+   - Env integration: `check_env` passes with the feature in `extra_features`;
+     `reset()`/`step()` produce `(lookback, N_WINDOW_FEATURES+1)` windows.
+2. **Chronological split** via existing `training.splits.chronological_split`
+   (markets sorted by `end_date`, last 20 % held out; no shuffling).
+3. **Bounded A/B training** via `scripts/train.py` (real SB3/PyTorch PPO):
+   baseline (no extra features) vs. `--extra-features logit_vwap_pressure`,
+   same seed, same timesteps. Compare eval mean reward, return and per-episode
+   Sharpe on the held-out (later) markets.
