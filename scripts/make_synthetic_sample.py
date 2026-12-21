@@ -1,14 +1,13 @@
-"""Generate a schema-compatible SYNTHETIC Polymarket sample for offline smoke training.
+"""Generate a deterministic synthetic Polymarket-shaped sample for offline runs.
 
-Used when huggingface.co is unreachable (e.g. sandboxed CI). Produces
-``markets.parquet`` + ``quant_sample.parquet`` consumable by ``MarketLoader``.
-
-Data-generating process (per market): latent log-odds random walk with a weak
-drift toward the eventual outcome (information diffusion), observed through
-noisy trades. Results trained on this data say nothing about real alpha.
+Used when the HuggingFace dataset is unreachable (e.g. sandboxed CI). The
+output matches the schema ``MarketLoader`` expects. Prices follow a driftless
+random walk in logit space that converges to the resolved outcome; trade
+prices are noisy around the walk. No signal is planted for any feature, so
+results on this data validate the *pipeline*, not alpha.
 
 Usage:
-    python scripts/make_synthetic_sample.py --out data/ --n-markets 60
+    python scripts/make_synthetic_sample.py --n-markets 40 --out data/
 """
 from __future__ import annotations
 
@@ -20,66 +19,64 @@ import numpy as np
 import pandas as pd
 
 
-def _market_trades(
-    rng: np.random.Generator, market_id: str, start: pd.Timestamp, n_hours: int
-) -> tuple[pd.DataFrame, int]:
-    outcome = int(rng.integers(0, 2))
-    drift = (1.0 if outcome else -1.0) * rng.uniform(0.0, 0.03)
-    steps = rng.normal(drift, rng.uniform(0.05, 0.25), n_hours)
-    logit = rng.normal(0.0, 1.0) + np.cumsum(steps)
-    trades_per_hour = rng.poisson(rng.uniform(2.0, 12.0), n_hours) + 1
-    hour_idx = np.repeat(np.arange(n_hours), trades_per_hour)
-    n = hour_idx.size
-    offsets = rng.uniform(0.0, 3600.0, n)
-    ts = start + pd.to_timedelta(hour_idx * 3600 + offsets, unit="s")
-    noisy = logit[hour_idx] + rng.normal(0.0, 0.05, n)
-    price = np.clip(1.0 / (1.0 + np.exp(-noisy)), 0.001, 0.999)
-    tokens = rng.lognormal(3.0, 1.0, n)
+def _market_trades(rng: np.random.Generator, mid: str, start: pd.Timestamp, hours: int) -> tuple[pd.DataFrame, int]:
+    yes = int(rng.random() < 0.5)
+    steps = rng.normal(0.0, 0.08, hours)
+    bridge = np.linspace(0.0, (4.0 if yes else -4.0), hours)  # converge to outcome
+    logit_path = rng.normal(0.0, 0.5) + np.cumsum(steps) + bridge
+    n_trades = rng.poisson(6, hours)
+    hour_idx = np.repeat(np.arange(hours), n_trades)
+    jitter = rng.normal(0.0, 0.05, hour_idx.size)
+    price = 1.0 / (1.0 + np.exp(-(logit_path[hour_idx] + jitter)))
+    price = np.clip(price, 0.001, 0.999)
+    tokens = rng.lognormal(3.0, 1.0, hour_idx.size)
+    secs = rng.uniform(0, 3600, hour_idx.size)
+    ts = start + pd.to_timedelta(hour_idx * 3600 + secs, unit="s")
     df = pd.DataFrame(
         {
-            "market_id": market_id,
+            "market_id": mid,
             "datetime": ts,
             "price": price,
-            "usd_amount": tokens * price,
+            "usd_amount": price * tokens,
             "token_amount": tokens,
         }
-    )
-    return df, outcome
+    ).sort_values("datetime")
+    return df, yes
 
 
 def build(n_markets: int, seed: int) -> tuple[pd.DataFrame, pd.DataFrame]:
     rng = np.random.default_rng(seed)
-    base = pd.Timestamp("2024-01-01", tz="UTC")
-    metas, trades = [], []
+    base = pd.Timestamp("2025-01-01", tz="UTC")
+    markets, trades = [], []
     for i in range(n_markets):
-        start = base + pd.Timedelta(hours=int(rng.integers(0, 24 * 120)))
-        n_hours = int(rng.integers(120, 360))
-        mid = f"synthetic-{i:04d}"
-        df, outcome = _market_trades(rng, mid, start, n_hours)
+        mid = f"synth-{i:04d}"
+        start = base + pd.Timedelta(days=int(i * 3))
+        hours = int(rng.integers(150, 400))
+        df, yes = _market_trades(rng, mid, start, hours)
         trades.append(df)
-        payoff = [1.0, 0.0] if outcome else [0.0, 1.0]
-        metas.append(
+        markets.append(
             {
                 "market_id": mid,
                 "question": f"Synthetic market {i}?",
-                "end_date": start + pd.Timedelta(hours=n_hours),
+                "end_date": start + pd.Timedelta(hours=hours),
                 "closed": True,
-                "outcome_prices": json.dumps([str(int(x)) for x in payoff]),
+                "outcome_prices": json.dumps(["1", "0"] if yes else ["0", "1"]),
+                "volume": float(df["usd_amount"].sum()),
             }
         )
-    return pd.DataFrame(metas), pd.concat(trades, ignore_index=True)
+    return pd.DataFrame(markets), pd.concat(trades, ignore_index=True)
 
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--out", type=Path, default=Path("data"))
-    p.add_argument("--n-markets", type=int, default=60)
+    p.add_argument("--n-markets", type=int, default=40)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--out", type=Path, default=Path("data"))
     args = p.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     markets, trades = build(args.n_markets, args.seed)
-    assert markets["market_id"].is_unique, "duplicate market ids"
-    assert trades["price"].between(0.0, 1.0).all(), "prices out of bounds"
+    assert markets["market_id"].is_unique, "duplicate synthetic market ids"
+    assert not trades.isna().any().any(), "synthetic trades contain NaN"
     markets.to_parquet(args.out / "markets.parquet", index=False)
     trades.to_parquet(args.out / "quant_sample.parquet", index=False)
     print(f"wrote {len(markets)} markets, {len(trades)} trades to {args.out}")
