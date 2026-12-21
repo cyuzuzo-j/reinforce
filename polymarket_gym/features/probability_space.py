@@ -51,10 +51,10 @@ class LogitMomentumZ:
     min_periods: int = 8
     eps: float = 1e-4
     delta: float = 1e-6
-    name: str = "logit_momentum_z"
+    name: str = "logit_momentum_z_20261128"
 
     def compute(self, history_df: pd.DataFrame) -> pd.Series:
-        assert "close" in history_df.columns, "logit_momentum_z requires `close`"
+        assert "close" in history_df.columns, "logit_momentum_z_20261128 requires `close`"
         p = history_df["close"].astype(float).clip(self.eps, 1.0 - self.eps)
         logit = np.log(p / (1.0 - p))
         d = logit.diff().fillna(0.0)  # first bar has no predecessor -> 0 change
@@ -63,8 +63,8 @@ class LogitMomentumZ:
         # NaN vol (warm-up) -> NaN z -> imputed to 0 by _impute_and_bound
         z = mom / (vol * np.sqrt(self.k) + self.delta)
         out = _impute_and_bound(z)
-        assert len(out) == len(history_df), "logit_momentum_z length mismatch"
-        assert not out.isnull().any(), "logit_momentum_z contains NaN"
+        assert len(out) == len(history_df), "logit_momentum_z_20261128 length mismatch"
+        assert not out.isnull().any(), "logit_momentum_z_20261128 contains NaN"
         return out
 
     def apply(self, window_df: pd.DataFrame, history_df: pd.DataFrame) -> pd.DataFrame:

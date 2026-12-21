@@ -134,7 +134,7 @@ def test_env_integration_reset_and_step(in_memory_feed_factory):
         bar_size="1h",
         lookback=8,
         min_bars_per_episode=24,
-        extra_features=("logit_momentum_z", "signed_flow_z"),
+        extra_features=("logit_momentum_z_20261128", "signed_flow_z"),
     )
     bars = make_two_phase_bars(120, open_price=0.4, close_price=0.6)
     env = PolymarketDirectionalEnv(config=cfg, feed=in_memory_feed_factory(bars, cfg=cfg))

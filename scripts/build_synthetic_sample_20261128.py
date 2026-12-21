@@ -7,7 +7,7 @@ No feature-specific alpha is planted: any edge a policy finds here is either
 generic or spurious, and results MUST NOT be read as evidence of real alpha.
 
 Usage:
-    python scripts/build_synthetic_sample.py --n-markets 40 --out data/
+    python scripts/build_synthetic_sample_20261128.py --n-markets 40 --out data/
 """
 from __future__ import annotations
 

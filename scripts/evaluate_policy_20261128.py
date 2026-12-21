@@ -6,8 +6,8 @@ split) and reports per-episode return plus a per-bar Sharpe ratio of the
 portfolio-value returns (not annualised; bars are the env's bar size).
 
 Usage:
-    python scripts/evaluate_policy.py --model runs/x/final_model.zip \
-        --data-dir data --extra-features logit_momentum_z signed_flow_z
+    python scripts/evaluate_policy_20261128.py --model runs/x/final_model.zip \
+        --data-dir data --extra-features logit_momentum_z_20261128 signed_flow_z
 """
 from __future__ import annotations
 

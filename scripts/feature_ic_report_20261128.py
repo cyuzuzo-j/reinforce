@@ -1,6 +1,6 @@
 """Spearman IC of probability-space features vs forward log-odds change, train vs eval.
 
-Usage: python scripts/feature_ic_report.py data
+Usage: python scripts/feature_ic_report_20261128.py data
 """
 import sys
 

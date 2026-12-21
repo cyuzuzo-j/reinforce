@@ -3,11 +3,18 @@
 **Verdict from the reviewer: do not merge the features into the default observation set.**
 Merge the bug fix and the evaluation tooling on their own if you want them.
 
+
+> **Archived 2026-12-21 on merge into `main`.** To avoid a registry clash with
+> `polymarket_gym/features/logit_momentum.py`, the feature evaluated below as
+> `logit_momentum_z` is registered as **`logit_momentum_z_20261128`**. The code is
+> unchanged. Scripts and artifacts moved to `*_20261128` paths. Both features stay
+> **opt-in only** (via `--extra-features`); `EnvConfig.extra_features` still defaults to `()`.
+
 ## 1. Context and overview
 
 Two causal features were added through the registry
 (`polymarket_gym/features/probability_space.py`). Neither duplicates an existing technique or
-hyper-parameter (see `docs/daily_plans/plan_current.md` §0):
+hyper-parameter (see `docs/daily_plans/plan_20261128.md` §0):
 
 | feature | formula | params |
 |---|---|---|
@@ -39,7 +46,7 @@ Engineering:
 
 `huggingface.co` is blocked by this session's egress proxy (HTTP 403), so the real
 SII-WANGZJ sample could not be built. Training ran on
-`scripts/build_synthetic_sample.py --n-markets 40`:
+`scripts/build_synthetic_sample_20261128.py --n-markets 40`:
 * logit random walks with occasional ×15 shocks;
 * YES payoff drawn from the final probability, so the markets are calibrated (a martingale);
 * **no planted alpha**.
@@ -54,7 +61,7 @@ The honest expected result is "no edge", and that is what came out.
 * Baseline used `extra_features=()`. Treatment used `(logit_momentum_z, signed_flow_z)`.
 * The split is chronological (`chronological_split`): 32 train markets and the 8 latest by
   `end_date` for eval, with no shuffling.
-* Out-of-sample numbers come from `scripts/evaluate_policy.py`: one deterministic rollout per
+* Out-of-sample numbers come from `scripts/evaluate_policy_20261128.py`: one deterministic rollout per
   held-out market, including terminal settlement.
 * Debugging attempts used: **0 / 3**.
 
@@ -69,7 +76,7 @@ The honest expected result is "no edge", and that is what came out.
 | treatment s0 | −0.175 | −0.529 | −0.164 | 0.0203 |
 | treatment s1 | −0.159 | 0.000 | −0.183 | 0.0162 |
 
-Per-market returns are in `docs/experiments/2026-11-28/`.
+Per-market returns are in `docs/daily_plans/results_20261128/`.
 * baseline s0 is buy & hold on 7 of 8 markets; baseline s1 stays flat throughout.
 * treatment s0 and s1 are mixtures of the two, with some early exits.
 * Mean over seeds: **baseline −0.017 vs treatment −0.167, a Δ of −0.15**.
@@ -92,7 +99,7 @@ numbers are noise.
 
 ### 2.4 Feature diagnostics
 
-From `scripts/feature_ic_report.py`: Spearman IC against the forward 4-bar change in log-odds.
+From `scripts/feature_ic_report_20261128.py`: Spearman IC against the forward 4-bar change in log-odds.
 
 | split | IC `logit_momentum_z` | IC `signed_flow_z` | IC existing `log_return_momentum` |
 |---|---|---|---|
@@ -168,8 +175,8 @@ is completely absent from validation.
 
 Merge-safe parts of this branch:
 * the `_fresh_registry` test fix (it restores 5 failing tests on `main`);
-* `scripts/evaluate_policy.py` (real OOS Sharpe and return);
-* `scripts/build_synthetic_sample.py` (offline smoke-testing).
+* `scripts/evaluate_policy_20261128.py` (real OOS Sharpe and return);
+* `scripts/build_synthetic_sample_20261128.py` (offline smoke-testing).
 
 The features can stay registered. They are opt-in through `--extra-features` and change
 nothing by default. They should not be promoted into any default configuration.
