@@ -1,4 +1,4 @@
-"""Volume-weighted logit drift z-score (``logit_flow_z``).
+"""Volume-weighted logit drift z-score (``logit_flow_z_20261203``).
 
 Polymarket YES prices are implied probabilities, so raw price differences are
 heteroskedastic across the [0, 1] range. This feature works in log-odds space,
@@ -66,7 +66,7 @@ class LogitFlowZScore:
     vol_min_periods: int = 8
     prob_eps: float = 1e-4
     clip: float = 5.0
-    name: str = "logit_flow_z"
+    name: str = "logit_flow_z_20261203"
 
     def apply(self, window_df: pd.DataFrame, history_df: pd.DataFrame) -> pd.DataFrame:
         assert self.drift_window >= 1 and self.vol_window >= 2, "invalid window sizes"
@@ -80,7 +80,7 @@ class LogitFlowZScore:
         )
         values = z.reindex(window_df.index).to_numpy(dtype=np.float32)
         assert values.shape == (len(window_df),), "row count mismatch vs window"
-        assert np.isfinite(values).all(), "logit_flow_z produced NaN/inf"
+        assert np.isfinite(values).all(), "logit_flow_z_20261203 produced NaN/inf"
         assert np.abs(values).max(initial=0.0) <= self.clip, "clip bound violated"
         window_df[self.name] = values
         return window_df

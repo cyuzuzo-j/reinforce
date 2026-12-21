@@ -1,4 +1,4 @@
-"""Leakage and integrity tests for the ``logit_flow_z`` feature."""
+"""Leakage and integrity tests for the ``logit_flow_z_20261203`` feature."""
 
 from __future__ import annotations
 
@@ -86,10 +86,10 @@ def test_transform_integrity_and_edge_cases():
     df.iloc[31, 0] = 1.0
     window = df.tail(16).copy()
     out = LogitFlowZScore().apply(window.copy(), df)
-    assert "logit_flow_z" in out.columns
+    assert "logit_flow_z_20261203" in out.columns
     assert out.shape == (16, 3)
-    assert np.isfinite(out["logit_flow_z"]).all()
-    assert out["logit_flow_z"].abs().max() <= 5.0
+    assert np.isfinite(out["logit_flow_z_20261203"]).all()
+    assert out["logit_flow_z_20261203"].abs().max() <= 5.0
 
 
 def test_constant_price_gives_zero():
@@ -111,7 +111,7 @@ def test_gym_env_with_logit_flow_passes_check_env(in_memory_feed_factory):
         bar_size="1h",
         lookback=8,
         min_bars_per_episode=24,
-        extra_features=("logit_flow_z",),
+        extra_features=("logit_flow_z_20261203",),
     )
     env = PolymarketDirectionalEnv(
         config=cfg,

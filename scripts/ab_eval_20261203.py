@@ -6,7 +6,7 @@ profitable markets. Used to A/B a feature set against the baseline.
 
 Usage:
     python scripts/ab_eval_20261203.py --model runs/x/final_model.zip --data-dir data \
-        --extra-features logit_flow_z --out-json runs/x/oos.json
+        --extra-features logit_flow_z_20261203 --out-json runs/x/oos.json
 """
 
 from __future__ import annotations

@@ -1,4 +1,6 @@
-# EVALUATION — `logit_flow_z` (2026-12-03)
+# EVALUATION — `logit_flow_z_20261203` (2026-12-03)
+
+> **Registry name:** this feature is registered as `logit_flow_z_20261203`. It was renamed during the merge into `main` because a later run (`logit_flow_20261211.py`) already uses the name `logit_flow_z`. The runs below were made under the original name and are otherwise unchanged.
 
 **Branch:** `experiment/feature-eng-logit-flow-z-20261203`
 **Verdict of the reviewer: DO NOT MERGE into the default observation set.** The code is sound and leak-free; the evidence of alpha is not.
@@ -26,7 +28,7 @@ z_t  = clip(D_t / σ_t, −5, 5)   (0 when σ or Σv is degenerate)
 - NaN handling is explicit and commented. The first increment is set to 0. A zero-volume window gives drift 0. During the σ warm-up the code forward-fills, then fills with 0, which makes z = 0.
 - Four in-transform assertions: valid windows, row count preserved, all values finite, clip bound holds.
 - Every function is 60 lines or shorter. `ruff check` and `flake8` show zero warnings on the new files. Flake8 needs `--extend-ignore E203`, because the ruff formatter's slice spacing conflicts with that rule.
-- Gym integration: setting `EnvConfig(extra_features=("logit_flow_z",))` widens `observation_space["window"]` to `(lookback, 8)`. `check_env` passes for `reset()` and `step()`.
+- Gym integration: setting `EnvConfig(extra_features=("logit_flow_z_20261203",))` widens `observation_space["window"]` to `(lookback, 8)`. `check_env` passes for `reset()` and `step()`.
 
 **Leakage proofs** (`tests/test_logit_flow_20261203.py`, 6 tests, all passing):
 1. Prefix invariance: corrupting every bar after t leaves `z[≤t]` bit-identical. Truncating the history gives the same z_t.
@@ -58,11 +60,11 @@ These results say nothing about live Polymarket alpha.
 | Arm | Mean return | Median return | Mean episode Sharpe | Hit rate |
 |---|---|---|---|---|
 | Baseline (7 window features) | **+4.16 %** | −5.78 % | **−0.009** | **54.2 %** |
-| + `logit_flow_z` | −11.48 % | −2.32 % | −0.221 | 29.2 % |
+| + `logit_flow_z_20261203` | −11.48 % | −2.32 % | −0.221 | 29.2 % |
 
 Per seed (mean return / Sharpe):
 
-| Seed | Baseline | + `logit_flow_z` |
+| Seed | Baseline | + `logit_flow_z_20261203` |
 |---|---|---|
 | 0 | −8.9 % / −0.44 | 0.0 % / 0.00 (policy collapsed to "never trade") |
 | 1 | +23.3 % / +0.36 | −15.5 % / −0.30 |
@@ -116,7 +118,7 @@ Start from the losing outcome and work backwards. Which world makes `z_t` maxima
 
 1. **Fix the evaluation substrate before the next feature.** Get HuggingFace access (allow `huggingface.co` in the environment network policy) and rerun this exact A/B on real markets. Every other conclusion depends on this.
 2. **Stabilize the learner first.** Wrap the envs in `VecNormalize` (reward + obs), or switch the reward to log-return of portfolio value. A value loss of about 1e5 and the seed-0 collapse show that optimisation noise currently dominates feature effects.
-3. **Rescale `logit_flow_z` as a real t-statistic:** `D_t · √W_eff / σ_t`, where `W_eff = (Σv)² / Σv²` is the effective sample size of the volume weights. Then check whether the ±5 clip ever binds.
-4. **Ablate collinearity.** Run `logit_flow_z` *instead of* raw `log_return`, not alongside it. Also run a volume-free logit drift as a control, to isolate whether volume weighting adds anything beyond logit momentum.
+3. **Rescale `logit_flow_z_20261203` as a real t-statistic:** `D_t · √W_eff / σ_t`, where `W_eff = (Σv)² / Σv²` is the effective sample size of the volume weights. Then check whether the ±5 clip ever binds.
+4. **Ablate collinearity.** Run `logit_flow_z_20261203` *instead of* raw `log_return`, not alongside it. Also run a volume-free logit drift as a control, to isolate whether volume weighting adds anything beyond logit momentum.
 5. **Run a statistically meaningful A/B:** at least 5 seeds and at least 30 evaluation markets. Report bootstrap CIs on the difference in mean episode Sharpe.
 6. **Add a regime-aware σ** (an EWMA with a short half-life, or the max of short and long σ) to reduce the end-of-life volatility mismatch in §3.2.

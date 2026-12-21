@@ -1,0 +1,118 @@
+{
+ "ic_edge": {
+  "train": -0.38063730534170453,
+  "train_placebo_lag": 0.006835625513360897,
+  "eval": -0.4007266262141035,
+  "eval_placebo_lag": -0.0049902754602025295
+ },
+ "edge_base_s0": {
+  "mean_return": -0.33573535881479,
+  "mean_sharpe": 1.0814903537215397,
+  "mean_switches": 0.0,
+  "per_market_return": [
+   1.4988,
+   -1.0,
+   -1.0,
+   -1.0,
+   0.4868,
+   -1.0
+  ]
+ },
+ "edge_base_s1": {
+  "mean_return": -0.33573535881479,
+  "mean_sharpe": 1.0814903537215397,
+  "mean_switches": 0.3333333333333333,
+  "per_market_return": [
+   1.4988,
+   -1.0,
+   -1.0,
+   -1.0,
+   0.4868,
+   -1.0
+  ]
+ },
+ "edge_feat_s0": {
+  "mean_return": 0.0,
+  "mean_sharpe": 0.0,
+  "mean_switches": 0.0,
+  "per_market_return": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "edge_feat_s1": {
+  "mean_return": -0.33573535881479,
+  "mean_sharpe": 1.0814903537215397,
+  "mean_switches": 0.0,
+  "per_market_return": [
+   1.4988,
+   -1.0,
+   -1.0,
+   -1.0,
+   0.4868,
+   -1.0
+  ]
+ },
+ "ic_null": {
+  "train": -0.008032580481868787,
+  "train_placebo_lag": -0.010300733559738868,
+  "eval": -0.027979408420191733,
+  "eval_placebo_lag": -0.026207547461123047
+ },
+ "null_base_s0": {
+  "mean_return": 0.0,
+  "mean_sharpe": 0.0,
+  "mean_switches": 0.0,
+  "per_market_return": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "null_base_s1": {
+  "mean_return": 0.06108085691966603,
+  "mean_sharpe": 0.20885093224287765,
+  "mean_switches": 2.3333333333333335,
+  "per_market_return": [
+   0.0,
+   0.3618,
+   0.0,
+   0.0047,
+   0.0,
+   0.0
+  ]
+ },
+ "null_feat_s0": {
+  "mean_return": -0.2726441463660628,
+  "mean_sharpe": 0.3596943652098255,
+  "mean_switches": 0.0,
+  "per_market_return": [
+   1.7392,
+   -1.0,
+   -1.0,
+   -1.0,
+   0.6249,
+   -1.0
+  ]
+ },
+ "null_feat_s1": {
+  "mean_return": 0.10034501757984927,
+  "mean_sharpe": 0.4113484560497911,
+  "mean_switches": 20.0,
+  "per_market_return": [
+   0.3438,
+   0.1211,
+   0.0125,
+   0.2073,
+   0.0068,
+   -0.0895
+  ]
+ }
+}
