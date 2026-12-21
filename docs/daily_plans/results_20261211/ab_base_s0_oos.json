@@ -1,0 +1,28 @@
+{
+  "n_episodes": 8,
+  "mean_return": 0.0,
+  "median_return": 0.0,
+  "hit_rate": 0.0,
+  "xsec_sharpe": 0.0,
+  "mean_step_sharpe": 0.0,
+  "episode_returns": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "eval_market_ids": [
+    "syn-0032",
+    "syn-0033",
+    "syn-0034",
+    "syn-0035",
+    "syn-0036",
+    "syn-0037",
+    "syn-0038",
+    "syn-0039"
+  ]
+}
