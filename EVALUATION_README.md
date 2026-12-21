@@ -1,140 +1,156 @@
-# Evaluation — `experiment/feature-eng-20261212`
+# Evaluation — `experiment/feature-eng-20261220`: `logit_vwap_pressure`
 
-**Verdict from the reviewer: do not merge into the default observation set.** The
-code is correct and causal, so merge it only as an *opt-in* registry feature
-(that is already how it works: `--extra-features`). Today's run gives no evidence
-of alpha (details below).
+**Verdict:** do not merge the feature into the default observation set. The
+look-ahead tests and the pipeline fixes are worth keeping. There is no evidence
+that the feature helps the agent, and some evidence that it hurts.
 
 ## 1. Context & overview
 
-Two new `FeatureTransform`s in `polymarket_gym/features/microstructure.py`,
-auto-registered with `@register` and opted in via `EnvConfig.extra_features`
-(the observation `window` Box grows from 7 to 9 columns; `reset()`/`step()` are
-unchanged and pass `gymnasium.utils.env_checker.check_env`).
+**Feature:** `polymarket_gym/features/logit_vwap_pressure.py`. It is registered
+through the existing `register()` registry, and the column name equals the
+registry name, so `--extra-features logit_vwap_pressure` works.
 
-Let `p_t` be the close, `V_t` the USD volume, `ℓ_t = ln(p_t/(1−p_t))` and `r_t = ℓ_t − ℓ_{t−1}`.
+For bar *t* (ε = 1e-4, W = 48, min_periods = 8):
 
-| feature | formula | params |
-|---|---|---|
-| `logit_vw_momentum` | `clip( (Σ_W r_i V_i / Σ_W V_i) / std_S(r), ±5 )` | W=12, S=48 |
-| `amihud_illiq_z` | `L_t = ln(1 + 1e4·mean_W(|r_i|/(V_i+1)))`, `clip( (L_t − μ^{exp}_{t−1}) / σ^{exp}_{t−1}, ±5 )` | W=24 |
-
-* The features use only `.rolling()` / `.expanding()`, and the expanding normaliser is shifted by one bar. No global mean or std is used anywhere.
-* Missing values are filled by carrying the last value forward (`ffill`), then the warm-up rows are set to `0.0`, the neutral value. The code comments explain why.
-* Each `apply()` asserts the output shape, that every value is finite, and that values stay inside the clip bounds.
-* Tests (`tests/test_microstructure_features.py`, 17 tests):
-  * Prefix invariance at 8 cut points.
-  * A forward-shifted target `y_t = r_{t+1}`: every bar after `t` is corrupted (the test asserts the target really changed) and the features at or before `t` must stay bit-identical.
-  * The lookback window gives the same values as the full-history calculation.
-  * A constant price gives a neutral (zero) output.
-  * Logit-space symmetry.
-  * `check_env` passes with the features enabled.
-* Prerequisite fix: `tests/test_features.py::_fresh_registry` reset `features._discovered` (the package) instead of `registry._discovered`, which emptied the registry. Because of this, **4 tests were already failing on `main`**. The full suite is now 62/62 passing, and `ruff` reports nothing on the touched files.
-
-## 2. Metrics
-
-### Data caveat (read first)
-The sandbox network policy blocks `huggingface.co`, so `scripts/build_sample.py`
-fails with a proxy 403. All training used **synthetic** data from the new
-`scripts/make_synthetic_sample.py`:
-
-* 40 markets, 240 h each, with start dates staggered by 3 days.
-* Prices follow a latent log-odds random walk with jumps, pulled toward the resolution.
-* Volume rises with the size of each shock.
-* **No volume-conditional reversal was planted**, so the hypothesis gets no help from the data.
-
-These numbers test the pipeline and how learnable the setup is. They say nothing about real Polymarket alpha.
-
-### Setup
-* `scripts/train.py` runs SB3 PPO with the `MultiInputPolicy` and the Conv1d extractor on PyTorch CPU.
-* Split: `chronological_split` with markets sorted by `end_date` → the first 32 train, the latest 8 are held out. There is no shuffling.
-* 30k timesteps, 4 envs, `n_steps=512`, seeds {0, 1}, `OMP_NUM_THREADS=1`.
-* Baseline: no extra features. Treatment: `--extra-features logit_vw_momentum amihud_illiq_z`.
-* Debugging attempts used: **0/3**. One profiling pass was a false alarm about slowness, and no code changed. The first launch ran at 17–32 fps because of torch thread oversubscription. Restarting with `OMP_NUM_THREADS=1` brought it to ~116 fps.
-
-### Held-out evaluation (8 latest markets, deterministic policy, 1 episode each)
-
-| run | checkpoint | mean episode return | episode Sharpe | hourly Sharpe (ann.) | trades |
-|---|---|---|---|---|---|
-| base s0 | best / final | 0.0 % / 0.0 % | 0 / 0 | 0 / 0 | 0 / 0 |
-| base s1 | best / final | 0.0 % / 0.0 % | 0 / 0 | 0 / 0 | 0 / 0 |
-| feat s0 | best / final | 0.0 % / **−3.05 %** | 0 / −0.54 | 0 / −2.50 | 0 / 6 |
-| feat s1 | best / final | **+72.3 %** / 0.0 % | 0.39 / 0 | −0.40 / 0 | 8 / 0 |
-
-`EvalCallback` mean reward at timesteps 8k/16k/24k: base_s0 `[0, −293, 0]`,
-base_s1 `[0, 0, 0]`, feat_s0 `[0, −15, −22]`, feat_s1 `[0, +1067, 0]`.
-
-Training episodes (stochastic policy, 144 per run), mean reward of the first 50 → the last 50:
-base_s0 −435 → −363, base_s1 −298 → −408, feat_s0 −418 → −350, feat_s1 −232 → −207 (initial cash is 1 000).
-
-### Single-feature diagnostic
-Spearman correlations on 10 synthetic markets, after the 48-bar warm-up:
-
-* **Rank IC with the next-bar logit return:** `logit_vw_momentum` 0.01, `amihud_illiq_z` −0.02. For comparison, the existing `rv` is −0.10 and `atr_norm` is −0.09.
-* **Collinearity:** `logit_vw_momentum` and `rsi` 0.81; `logit_vw_momentum` and `log_return_momentum` 0.53. `amihud_illiq_z` is close to orthogonal to everything (|ρ| ≤ 0.11).
-
-### Cost
-* Env step: **0.07 ms → 7.5 ms** (about 100×), because the features recompute rolling and expanding statistics over the whole history on every step.
-* End-to-end PPO throughput fell less than this, because PPO updates dominate it.
-
-## 3. Adversarial pleading (the case against merging)
-
-*Reversing chain of thought: assume the feature causes a catastrophic loss, then work backwards to the market that produces it.*
-
-1. **The headline +72 % is an artefact.**
-   * It comes from feat_s1's *best* checkpoint. `EvalCallback` picks that checkpoint **using the same 8 held-out markets** it is then scored on. That is selection on the test set.
-   * The same seed's *final* model trades zero times.
-   * The hourly Sharpe is negative (−0.40) while the episode return is positive. So the PnL comes from a few long positions held to the binary settlement jump, not from repeated signal-driven trades. With n = 8 binary outcomes, one lucky "YES" decides the mean.
-   * Two seeds, 30k steps and no confidence intervals cannot back any claim of improvement. **Conclusion: no evidence of edge.**
-2. **The policies collapse to "do nothing."**
-   * 5 of 8 held-out checkpoints never trade.
-   * Training rewards are deeply negative and barely improving, in both arms.
-   * The bottleneck is the reward and action design (all-in/all-out, 10 bps fee, raw-dollar PnL reward with variance dominated by settlement). Features cannot fix that, so adding features now measures noise.
-3. **Collinearity.**
-   * `logit_vw_momentum` has ρ = 0.81 with `rsi`. With the existing momentum features in place, it adds little new information but does add parameters to the conv kernel.
-   * PPO on about 150 episodes is already overfitting-prone, and a dimensionality increase with no new information is a pure loss.
-4. **When it would lose money.**
-   * Imagine a market where informed flow trades *against* the visible tape: whales unwinding into retail momentum, or wash trading to farm airdrops, which is common on Polymarket.
-   * Then high-volume up-moves are *exactly* the ones that revert. A policy trained on a period with genuine informed flow would buy the top of every wash-traded pump.
-   * Volume-weighting gives the most weight to the least trustworthy bars.
-5. **Non-stationarity.**
-   * The `amihud_illiq_z` normaliser is an expanding window from market inception. Polymarket liquidity is extremely non-stationary: a market grows from near-zero to peak volume near the event, then collapses after news.
-   * Early-life statistics will dominate μ and σ for a long time, so the z-score will sit at −5 (clipped) for most of the high-volume phase and stop carrying information exactly when it matters.
-   * A rolling normaliser or EW-decayed stats would be more honest. They were not tested today.
-6. **Boundary pathologies.**
-   * The price is clipped to [1e-6, 1−1e-6] before the logit, so the logit spans ±13.8. A bar that jumps from 0.001 to 1e-6 produces a logit return of about −6.9 and dominates any 12-bar volume-weighted sum.
-   * The ±5 clip on the output hides the problem rather than fixing it.
-   * Near resolution, every logit-return feature becomes heavy-tailed.
-7. **Engineering cost.**
-   * Every step does O(history) pandas work, which is the 100× step slowdown above.
-   * At 1-minute bars or with long-lived markets this becomes the training bottleneck. A merge should require an incremental (O(1)-per-step) implementation.
-8. **Synthetic validation.**
-   * The data generator was written by the same author as the feature. Anything learned on it is not evidence.
-   * The IC of the new features is about 0 on that data. That is expected, and it confirms only that nothing leaks.
-
-**Recommendation:**
-* Keep the module as opt-in. The leakage-proof test harness and the registry-reset fix are worth merging on their own.
-* Do **not** add either feature to any default configuration until a real-data, multi-seed result with a proper validation/test split exists.
-
-## 4. Next steps (based on today's telemetry)
-
-1. **Fix the data access first.** Allow `huggingface.co` in the environment network policy, or pre-stage `data/*.parquet`. Every downstream conclusion depends on it.
-2. **Separate the evaluation splits.** Today `EvalCallback` both selects the checkpoint and reports its score on the same markets. Use a 3-way chronological split (train / val for checkpoint selection / test for reporting), for example by adding a `test_frac` to `chronological_split`.
-3. **Treat policy collapse before adding features:**
-   * Scale rewards (log-return of portfolio value instead of raw dollars).
-   * Add an entropy schedule.
-   * Use ≥200k steps and ≥5 seeds, and report mean ± CI.
-4. **Prune collinear inputs.** Run the same IC and collinearity table on real data, and drop `rsi` or `logit_vw_momentum` (ρ 0.81).
-5. **Try a non-stationary normaliser.** Replace the expanding normaliser in `amihud_illiq_z` with `rolling(168)` or an EWM-decayed one, and compare the share of clipped values.
-6. **Make the features incremental.** Cache per-episode state so the per-step cost becomes O(1).
-
-## Reproduce
-
-```bash
-pip install -e ".[dev,train]"
-python scripts/make_synthetic_sample.py --n-markets 40 --out data/   # or build_sample.py if HF reachable
-OMP_NUM_THREADS=1 python scripts/train.py --data-dir data --total-timesteps 30000 --n-envs 4 \
-  --n-steps 512 --batch-size 256 --eval-freq 8000 --seed 0 \
-  --extra-features logit_vw_momentum amihud_illiq_z --out-dir runs/feat_s0
-python -m pytest
 ```
+vwap_t = volume_usd_t / volume_tokens_t              (NaN if volume_tokens_t == 0)
+d_t    = logit(clip(close_t)) − logit(clip(vwap_t))  (0 if no trades: no pressure, NOT ffilled)
+z_t    = (d_t − rollmean_W(d)_t) / rollstd_W(d)_t     (trailing window only)
+out_t  = clip(ffill(z_t).fillna(0), −5, 5)            (warm-up / zero-variance → last value → 0)
+```
+
+**Hypothesis:** if a bar closes above its VWAP, aggressive buying came late in
+the bar. On thin prediction-market order books, informed order flow tends to
+persist, so the price should keep moving the same way. Computing the gap in logit
+space makes a move at p = 0.5 comparable to one at p = 0.97.
+
+**Novelty against history:** all six existing features (`sma_close`,
+`log_return_momentum`, `rsi`, `macd`, `bollinger_bands`, `atr`) are linear or
+log transforms of the price path. This is the first feature that crosses
+`volume_usd` with `volume_tokens`, and the first in logit space.
+
+**Other changes on this branch:**
+- `tests/test_features.py::_fresh_registry`: **existing bug fixed.** On `main` it
+  reset `features._discovered`, but the flag lives in `registry._discovered`. The
+  registry therefore stayed empty, and 5 tests failed on `main` depending on test
+  order. All 57 tests now pass.
+- `scripts/make_synthetic_sample.py`: a synthetic market generator with a fixed
+  seed that writes data in the `MarketLoader` schema. It is a fallback because
+  this sandbox's network policy blocks HuggingFace (403 from the proxy).
+- `scripts/ab_eval.py`: runs the policy deterministically on held-out markets and
+  reports return, per-episode Sharpe, trade count, and the feature's rank IC on
+  the training split.
+
+## 2. Validation
+
+### 2.1 Look-ahead and correctness tests (`tests/test_logit_vwap_pressure.py`, 12 tests, all pass)
+- **Truncation invariance** at t ∈ {5, 40, 120, 250}: the value at bar t is
+  bit-identical whether it is computed from history up to t or from the full
+  history.
+- **Future shock:** overwriting every bar from t = 150 onward leaves every value
+  before 150 bit-identical, while values after 150 change.
+- **Shifted target:** adding a next-bar return column (`shift(-1)`) leaves the
+  feature bit-identical, and the feature's correlation with that target on the
+  test data stays below 0.3.
+- **Imputation:** bars with no volume give a raw gap of exactly 0. The warm-up
+  z-score is 0. There are no NaN or inf values, the output is float32, and
+  |value| ≤ 5.
+- **Gymnasium API:** `check_env` passes. `reset()` and `step()` return windows of
+  shape `(lookback, N_WINDOW_FEATURES + 1)` that the observation space contains.
+- The feature class contains 4 runtime `assert`s. Its functions are each 60 lines
+  or shorter and have no loops or recursion. `ruff` reports no warnings on any
+  file I touched.
+
+### 2.2 Training (`scripts/train.py`: real SB3 PPO on PyTorch 2.16 CPU)
+**Setup:** 40 synthetic markets (70,236 trades) with a driftless logit random
+walk bridged to the resolved outcome. No signal was planted for this feature. The
+markets are split in time order by `end_date`: 32 for training and the latest 8
+for evaluation, with no shuffling. Each run used 40,960 timesteps, 2 envs,
+`n_steps` = 1024, fees of 10 bps, and seeds 0 and 1.
+
+| Arm | Seed | EvalCallback reward @40k | OOS mean return | OOS median return | Mean episode Sharpe | Mean trades / episode |
+|---|---|---|---|---|---|---|
+| baseline | 0 | 0.00 ± 0.00 | 0.00 % | 0.00 % | 0.00 | 1.0 (stays flat) |
+| baseline | 1 | 348.9 ± 452.7 | **−9.8 %** | −23.8 % | −0.32 | 2.4 |
+| +logit_vwap_pressure | 0 | 0.00 ± 0.00 | 0.00 % | 0.00 % | 0.00 | 1.0 (stays flat) |
+| +logit_vwap_pressure | 1 | −18.9 ± 556.5 | **−32.7 %** | −73.1 % | −0.25 | 12.0 |
+
+**Feature IC (training markets, Spearman, feature against next-bar logit
+return): −0.339.**
+
+**Telemetry:**
+1. Seed 0 collapsed to never trading in both arms, so the comparison carries no
+   information for that seed.
+2. In seed 1, the feature arm traded 5× as often, and its mean return was about
+   23 percentage points worse. Its Sharpe was slightly less negative only because
+   its variance was higher.
+3. With n = 8 evaluation markets and 2 seeds, **none of these differences are
+   statistically meaningful.** The run proves that the pipeline works, not that
+   the feature has alpha.
+4. Throughput: about 950 steps/s for the baseline against about 150 steps/s with
+   the feature. The feature recomputes over the whole history on every `step()`,
+   which costs O(T) per step and O(T²) per episode.
+
+## 3. Adversarial review (reasoning backwards from catastrophic loss)
+
+*As the reviewer:* start from the loss and work back to the assumption that
+caused it.
+
+**Catastrophic loss:** the agent churns, buys after every bar that "closed
+strong", and bleeds fees and slippage until it settles on the wrong side.
+→ **What would cause that?** A feature with strong in-sample IC that cannot be
+traded.
+→ **That is exactly what this run shows.** The IC is −0.34, a large negative
+value, the *opposite* sign of the momentum hypothesis. On this data, the gap
+between close and VWAP measures *noise in the last print*. `close` is one noisy
+trade and VWAP averages that noise away. The next bar reverts the noise, which is
+the textbook bid-ask bounce. A causal, leak-free feature can still carry a
+mechanically huge IC this way. The simulated venue fills at `next_bar.open`,
+which is itself a noisy print, so that reversion cannot be collected. The policy
+picks up the strong signal, trades on it 12 times per episode, and loses 33 %.
+On real Polymarket order books the same bounce exists across a 1–3¢ spread,
+which is worse.
+
+**Other reasons to reject:**
+1. **Non-stationarity:** near resolution (p → 0 or 1), logit amplifies tiny price
+   differences. A single 0.999 print against a VWAP of 0.995 gives d ≈ 1.6. Clipping
+   to ±5 bounds the value but not the regime shift. The 48-bar rolling
+   standardisation also collapses when a market goes quiet before resolution:
+   variance falls toward 0, and the forward-fill then *freezes* the last z-score
+   across idle bars, which is stale information shown as current.
+2. **Units assumption:** `volume_usd / volume_tokens` is a YES-price VWAP only if
+   every trade in `quant.parquet` is quoted in YES-token units. If NO-side fills
+   are mixed in with `price` already mapped to YES but `usd_amount` not mapped,
+   VWAP sits near 1 − p and the feature flips sign. This is unverified because
+   the real data could not be downloaded.
+3. **Collinearity:** the z-score shares its `close_t` term with the built-in
+   `log_return` channel. It is also close to a lagged copy of the
+   `log_return_momentum`/`rsi` short-horizon reversal component. Its extra
+   information over `log_return` + `hl_range` is untested.
+4. **Dimensionality:** the CNN/MLP input grows by 32 values (lookback × 1) for a
+   signal that, on this evidence, is mostly noise. With 32 training markets the
+   policy is already sample-starved; seed 0 collapsed in both arms.
+5. **Cost:** recomputing over the full history makes each step O(T). On markets
+   with several thousand bars this will dominate rollout time.
+6. **Synthetic data:** every number above comes from a generator I wrote. It
+   produces the bid-ask-bounce structure by construction through independent
+   per-trade jitter, so neither the IC nor the PPO result transfers to real
+   markets.
+
+## 4. Next steps
+1. **Get real data.** Allow `huggingface.co` in the environment's network policy,
+   or pre-stage `data/*.parquet`, then repeat the A/B on ≥ 200 markets with ≥ 5
+   seeds and report confidence intervals.
+2. **Remove the bounce before testing for momentum:** replace `close` with a
+   robust end-of-bar price (for example, VWAP of the last k trades), or define
+   d_t against the *previous* bar's VWAP. Then check whether the IC changes sign
+   to the hypothesised positive value. If it stays negative, change the
+   hypothesis to mean reversion and test only with fills that account for the
+   spread.
+3. **Make features incremental:** cache the rolling state per episode so each
+   `step()` costs O(1), and add a perf regression test.
+4. **Fix the registry or name mismatch** for `macd`, `bollinger_bands`, and `atr`.
+   Their output columns ≠ `name`, so `spaces._extra_features_block` rejects them
+   and they cannot be selected today.
+5. Add an **orthogonality gate** to `ab_eval.py`: compute partial IC after
+   regressing out `log_return_t` before a feature is allowed into an A/B run.
