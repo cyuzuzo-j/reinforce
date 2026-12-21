@@ -69,9 +69,9 @@ def discover() -> None:
 __all__ = [
     "FeatureTransform",
     "apply_features",
-    "register",
-    "get",
     "available",
     "build",
     "discover",
+    "get",
+    "register",
 ]
