@@ -1,126 +1,127 @@
-"""Leakage and integrity tests for the ``logit_flow_z`` feature."""
-
+"""Look-ahead and integration tests for ``features/logit_flow.py``."""
 from __future__ import annotations
+
+from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from polymarket_gym.features.logit_flow import (
-    LogitFlowZScore,
-    logit_flow_zscore,
-    logit_increments,
-)
+from polymarket_gym.features import registry
+from polymarket_gym.features.logit_flow import LogitTrendZ, VolumeSurpriseZ
 
-PARAMS = {
-    "drift_window": 12,
-    "vol_window": 48,
-    "vol_min_periods": 8,
-    "prob_eps": 1e-4,
-    "clip": 5.0,
-}
+# ``@register`` returns the registered *instance*, so these are already objects.
+FEATURES = [LogitTrendZ, VolumeSurpriseZ]
+IDS = [f.name for f in FEATURES]
 
 
-def _logit_walk(n: int, seed: int) -> pd.DataFrame:
-    """Bars whose logit follows an i.i.d. Gaussian random walk (no true predictability)."""
+def _bars(n: int = 300, seed: int = 0) -> pd.DataFrame:
     rng = np.random.default_rng(seed)
-    logit = np.cumsum(rng.normal(0.0, 0.05, n))
+    logit = np.cumsum(rng.normal(0.0, 0.15, n))
     close = 1.0 / (1.0 + np.exp(-logit))
     idx = pd.date_range("2024-01-01", periods=n, freq="1h", tz="UTC")
+    vol = rng.lognormal(5.0, 1.0, n) * (rng.random(n) > 0.2)
     return pd.DataFrame(
-        {
-            "close": close,
-            "volume_usd": rng.uniform(0.0, 1000.0, n),
-        },
-        index=idx,
+        {"close": close, "volume_usd": vol, "high": close, "low": close}, index=idx
     )
 
 
-def test_prefix_invariance_future_bars_do_not_change_past():
-    df = _logit_walk(400, seed=1)
-    full = logit_flow_zscore(df, **PARAMS)
-    corrupted = df.copy()
-    t = 250
-    corrupted.iloc[t + 1 :, 0] = 0.999  # violent future repricing
-    corrupted.iloc[t + 1 :, 1] = 1e9
-    after = logit_flow_zscore(corrupted, **PARAMS)
-    pd.testing.assert_series_equal(full.iloc[: t + 1], after.iloc[: t + 1])
-    for cut in (10, 60, 199, 399):
-        truncated = logit_flow_zscore(df.iloc[: cut + 1], **PARAMS)
-        assert truncated.iloc[-1] == pytest.approx(full.iloc[cut], abs=1e-12)
+@dataclass
+class _LeakyTrend:
+    """Deliberately peeks one bar ahead; used to prove the tests have power."""
+
+    name: str = "leaky"
+
+    def compute(self, history_df: pd.DataFrame) -> pd.Series:
+        return history_df["close"].shift(-1).ffill().fillna(0.0)
 
 
-def test_shift_forward_target_has_no_correlation():
-    """z_t must not correlate with the forward target Δℓ_{t+1} on an i.i.d. walk.
+def _is_prefix_invariant(feature, df: pd.DataFrame, cut: int) -> bool:
+    full = feature.compute(df).iloc[:cut].to_numpy()
+    prefix = feature.compute(df.iloc[:cut]).to_numpy()
+    return bool(np.array_equal(full, prefix))
 
-    A deliberately leaky control (z built from the *shifted-forward* increment)
-    must correlate strongly, proving the test has power to detect leakage.
+
+@pytest.mark.parametrize("feature", FEATURES, ids=IDS)
+@pytest.mark.parametrize("cut", [5, 40, 150, 299])
+def test_prefix_invariance(feature, cut):
+    assert _is_prefix_invariant(feature, _bars(), cut)
+
+
+@pytest.mark.parametrize("feature", FEATURES, ids=IDS)
+def test_future_perturbation_does_not_change_past(feature):
+    df = _bars()
+    cut = 120
+    noisy = df.copy()
+    rng = np.random.default_rng(99)
+    noisy.iloc[cut:, noisy.columns.get_loc("close")] = rng.uniform(0.01, 0.99, len(df) - cut)
+    noisy.iloc[cut:, noisy.columns.get_loc("volume_usd")] = rng.uniform(0, 1e6, len(df) - cut)
+    a = feature.compute(df).iloc[:cut].to_numpy()
+    b = feature.compute(noisy).iloc[:cut].to_numpy()
+    np.testing.assert_array_equal(a, b)
+
+
+def test_leak_detector_has_power():
+    assert not _is_prefix_invariant(_LeakyTrend(), _bars(), 150)
+
+
+@pytest.mark.parametrize("feature", FEATURES, ids=IDS)
+def test_shifted_target_has_no_correlation(feature):
+    """Future returns are independent noise: a causal feature cannot predict them.
+
+    The leaky variant, by construction, is strongly correlated with the
+    forward-shifted target, which calibrates the threshold.
     """
-    df = _logit_walk(5000, seed=7)
-    z = logit_flow_zscore(df, **PARAMS)
-    target = logit_increments(df["close"], PARAMS["prob_eps"]).shift(-1)
-    honest = z.corr(target)
-    leaky_df = df.copy()
-    leaky_df["close"] = df["close"].shift(-1).ffill()
-    leaky = logit_flow_zscore(leaky_df, **PARAMS).corr(target)
-    assert abs(honest) < 0.05, f"possible leakage: corr={honest:.3f}"
-    assert abs(leaky) > 0.15, f"leakage control lacks power: corr={leaky:.3f}"
+    df = _bars(n=4000, seed=3)
+    target = np.log(df["close"]).diff().shift(-1)  # r_{t+1}: forward-shifted
+    ok = target.notna()
+    corr = np.corrcoef(feature.compute(df)[ok], target[ok])[0, 1]
+    leak = np.corrcoef(_LeakyTrend().compute(df)[ok], target[ok])[0, 1]
+    assert abs(corr) < 0.05
+    assert abs(leak) > abs(corr)
 
 
-def test_no_global_statistics_rescaling_invariance_is_local():
-    """Appending a high-volatility regime must not rescale earlier z values."""
-    calm = _logit_walk(300, seed=3)
-    wild = _logit_walk(300, seed=4)
-    wild.index = calm.index[-1] + pd.to_timedelta(np.arange(1, 301), unit="h")
-    wild["close"] = np.tile([0.1, 0.9], 150)
-    joined = pd.concat([calm, wild])
-    a = logit_flow_zscore(calm, **PARAMS)
-    b = logit_flow_zscore(joined, **PARAMS).iloc[: len(calm)]
-    pd.testing.assert_series_equal(a, b, check_freq=False)
+@pytest.mark.parametrize("feature", FEATURES, ids=IDS)
+def test_bounded_finite_and_window_aligned(feature):
+    df = _bars()
+    window = df.tail(32).copy()
+    out = feature.apply(window.copy(), df)
+    col = out[feature.name]
+    assert len(col) == 32 and out.index.equals(window.index)
+    assert np.isfinite(col).all() and (col.abs() <= 5.0).all()
 
 
-def test_transform_integrity_and_edge_cases():
-    df = _logit_walk(80, seed=5)
-    df.iloc[5:20, 1] = 0.0  # zero-volume stretch
-    df.iloc[30, 0] = 0.0  # boundary prices must be clipped, not inf
-    df.iloc[31, 0] = 1.0
-    window = df.tail(16).copy()
-    out = LogitFlowZScore().apply(window.copy(), df)
-    assert "logit_flow_z" in out.columns
-    assert out.shape == (16, 3)
-    assert np.isfinite(out["logit_flow_z"]).all()
-    assert out["logit_flow_z"].abs().max() <= 5.0
+def test_constant_price_and_zero_volume_are_neutral():
+    df = _bars()
+    df["close"] = 0.5
+    df["volume_usd"] = 0.0
+    for feature in FEATURES:
+        assert (feature.compute(df) == 0.0).all()
 
 
-def test_constant_price_gives_zero():
-    df = _logit_walk(60, seed=6)
-    df["close"] = 0.42
-    z = logit_flow_zscore(df, **PARAMS)
-    assert (z == 0.0).all()
+def test_registered_via_registry():
+    names = registry.available()
+    assert "logit_trend_z" in names and "volume_surprise_z" in names
 
 
-def test_gym_env_with_logit_flow_passes_check_env(in_memory_feed_factory):
-    from gymnasium.utils.env_checker import check_env
-
+def test_env_obs_space_includes_new_features():
     from polymarket_gym.config import EnvConfig
-    from polymarket_gym.env import PolymarketDirectionalEnv
-    from polymarket_gym.spaces import N_WINDOW_FEATURES
-    from tests.conftest import make_two_phase_bars
+    from polymarket_gym.feed import Bar
+    from polymarket_gym.spaces import (
+        N_WINDOW_FEATURES,
+        _extra_features_block,
+        _history_to_df,
+        build_observation_space,
+    )
 
-    cfg = EnvConfig(
-        bar_size="1h",
-        lookback=8,
-        min_bars_per_episode=24,
-        extra_features=("logit_flow_z",),
-    )
-    env = PolymarketDirectionalEnv(
-        config=cfg,
-        feed=in_memory_feed_factory(
-            make_two_phase_bars(120, open_price=0.4, close_price=0.6), cfg=cfg
-        ),
-    )
-    check_env(env, skip_render_check=True)
-    obs, _ = env.reset(seed=0)
-    assert obs["window"].shape == (8, N_WINDOW_FEATURES + 1)
-    obs, *_ = env.step(2)
-    assert np.isfinite(obs["window"]).all()
+    cfg = EnvConfig(lookback=16, extra_features=("logit_trend_z", "volume_surprise_z"))
+    space = build_observation_space(cfg)
+    assert space["window"].shape == (16, N_WINDOW_FEATURES + 2)
+    df = _bars(n=40)
+    hist = [
+        Bar(ts, r.close, r.high, r.low, r.close, r.volume_usd, 1.0, 1, 0.0, 0.0)
+        for ts, r in df.iterrows()
+    ]
+    assert _history_to_df(hist).shape[0] == 40
+    block = _extra_features_block(hist, cfg)
+    assert block.shape == (16, 2) and np.isfinite(block).all()

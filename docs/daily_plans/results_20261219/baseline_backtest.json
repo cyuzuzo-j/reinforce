@@ -1,0 +1,18 @@
+{
+  "policy": {
+    "n_markets": 12,
+    "mean_return": 0.0,
+    "median_return": 0.0,
+    "market_sharpe": 0.0,
+    "bar_sharpe": 0.0,
+    "hit_rate": 0.0
+  },
+  "always_long": {
+    "n_markets": 12,
+    "mean_return": 0.027702051566433555,
+    "median_return": 0.29718743579660156,
+    "market_sharpe": 0.026584106042081772,
+    "bar_sharpe": 0.07774946955045806,
+    "hit_rate": 0.5833333333333334
+  }
+}
