@@ -3,10 +3,12 @@
 **Verdict: DO NOT MERGE the feature into the default observation set.** The infrastructure fixes and the
 leakage-test harness are worth keeping; the alpha claim is unsupported.
 
-> **Status on `main` (merged 2026-12-21): opt-in only, unvalidated.** The transform is registered as
-> `logit_flow_z` but is *not* in any default observation set (`EnvConfig.extra_features` defaults to `()`).
-> It is used only if someone passes `--extra-features logit_flow_z`. The run's files were moved to
-> date-suffixed paths (`*_20261125`) so they don't collide with later runs on `main`.
+> **Status on `main` (merged 2026-12-21): opt-in only, unvalidated.** On `main` this transform is registered as
+> **`logit_flow_z_20261125`**, because a later run (2026-12-11, `logit_flow_20261211.py`) already owns the
+> name `logit_flow_z`. Wherever this report says `logit_flow_z`, it means this run's feature. It is *not* in any
+> default observation set (`EnvConfig.extra_features` defaults to `()`) and is used only if someone passes
+> `--extra-features logit_flow_z_20261125`. The run's files were moved to date-suffixed paths (`*_20261125`)
+> so they don't collide with later runs on `main`.
 
 ## 1. Context & overview
 

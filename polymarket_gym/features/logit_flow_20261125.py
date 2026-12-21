@@ -45,12 +45,12 @@ def causal_expanding_zscore(
 @register
 @dataclass
 class LogitFlowZ:
-    """Expanding z-score of volume-weighted log-odds momentum (column ``logit_flow_z``)."""
+    """Expanding z-score of volume-weighted log-odds momentum (column ``logit_flow_z_20261125``)."""
 
     window: int = 12
     min_periods: int = 24
     clip: float = 5.0
-    name: str = "logit_flow_z"
+    name: str = "logit_flow_z_20261125"
 
     def apply(self, window_df: pd.DataFrame, history_df: pd.DataFrame) -> pd.DataFrame:
         momentum = volume_weighted_logit_momentum(
@@ -63,9 +63,9 @@ class LogitFlowZ:
         z = z.ffill().fillna(0.0)
         values = z.reindex(window_df.index).to_numpy(dtype=np.float32)
 
-        assert values.shape == (len(window_df),), "logit_flow_z row count mismatch"
-        assert np.isfinite(values).all(), "logit_flow_z produced NaN/inf"
-        assert (np.abs(values) <= self.clip).all(), "logit_flow_z escaped clip bounds"
+        assert values.shape == (len(window_df),), "logit_flow_z_20261125 row count mismatch"
+        assert np.isfinite(values).all(), "logit_flow_z_20261125 produced NaN/inf"
+        assert (np.abs(values) <= self.clip).all(), "logit_flow_z_20261125 escaped clip bounds"
 
         window_df[self.name] = values
         return window_df

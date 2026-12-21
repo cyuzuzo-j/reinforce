@@ -1,0 +1,3 @@
+attempt 1: @register returns instance; fixture called it as class
+attempt 2: HF dataset download blocked by proxy (403) -> fallback to schema-faithful synthetic parquet
+attempt 3: tests/test_features.py::_fresh_registry reset features._discovered (a copy) not registry._discovered -> empty registry cascades

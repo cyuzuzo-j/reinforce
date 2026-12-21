@@ -1,4 +1,4 @@
-"""Temporal-leakage proofs and invariants for the ``logit_flow_z`` feature."""
+"""Temporal-leakage proofs and invariants for the ``logit_flow_z_20261125`` feature."""
 from __future__ import annotations
 
 import numpy as np
@@ -88,7 +88,7 @@ def test_window_output_is_bounded_and_finite():
     history = _random_walk_df(80)
     window = history.tail(10).copy()
     out = LogitFlowZ.apply(window.copy(), history)
-    col = out["logit_flow_z"]
+    col = out["logit_flow_z_20261125"]
     assert col.dtype == np.float32
     assert len(out) == len(window)
     assert col.abs().max() <= 5.0
@@ -105,7 +105,7 @@ def test_env_check_with_logit_flow(in_memory_feed_factory):
 
     cfg = EnvConfig(
         bar_size="1h", lookback=8, min_bars_per_episode=24,
-        extra_features=("logit_flow_z",),
+        extra_features=("logit_flow_z_20261125",),
     )
     bars = make_two_phase_bars(120, open_price=0.4, close_price=0.6)
     env = PolymarketDirectionalEnv(config=cfg, feed=in_memory_feed_factory(bars, cfg=cfg))
