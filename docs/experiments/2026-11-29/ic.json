@@ -1,0 +1,32 @@
+{
+  "train/null": {
+    "logit_velocity_z": -0.0033991013289867813,
+    "log_return_momentum": -0.0016266138604409208,
+    "rsi": 0.0047580755804132215
+  },
+  "train/ar1": {
+    "logit_velocity_z": 0.6369250903285483,
+    "log_return_momentum": 0.6342686914537689,
+    "rsi": 0.3964876190219791
+  },
+  "train/all": {
+    "logit_velocity_z": 0.43380362749174295,
+    "log_return_momentum": 0.4395348188352489,
+    "rsi": 0.26021945366730653
+  },
+  "eval/null": {
+    "logit_velocity_z": 0.013771875644175582,
+    "log_return_momentum": 0.01733823550309125,
+    "rsi": -0.0003036514337081121
+  },
+  "eval/ar1": {
+    "logit_velocity_z": 0.6600690856528275,
+    "log_return_momentum": 0.6660737865057957,
+    "rsi": 0.4208625454908071
+  },
+  "eval/all": {
+    "logit_velocity_z": 0.44260981077991035,
+    "log_return_momentum": 0.4407333192707411,
+    "rsi": 0.27688874742031505
+  }
+}

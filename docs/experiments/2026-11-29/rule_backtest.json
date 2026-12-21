@@ -1,0 +1,51 @@
+[
+ {
+  "feat": null,
+  "thr": 0,
+  "mean_ret": 429.02012881624313,
+  "hit": 0.5833333333333334,
+  "sharpe_step": 0.025871222950430615
+ },
+ {
+  "feat": "logit_velocity_z",
+  "thr": 0.0,
+  "mean_ret": 4946.2041552784585,
+  "hit": 0.6666666666666666,
+  "sharpe_step": 0.07428944650586525
+ },
+ {
+  "feat": "logit_velocity_z",
+  "thr": 1.0,
+  "mean_ret": 3771.5035245491786,
+  "hit": 0.6666666666666666,
+  "sharpe_step": 0.07644421934209289
+ },
+ {
+  "feat": "logit_velocity_z",
+  "thr": 2.0,
+  "mean_ret": 1653.1425391098448,
+  "hit": 0.6666666666666666,
+  "sharpe_step": 0.06472239812122836
+ },
+ {
+  "feat": "log_return_momentum",
+  "thr": 0.0,
+  "mean_ret": 4617.864201006464,
+  "hit": 0.6666666666666666,
+  "sharpe_step": 0.07057174685899703
+ },
+ {
+  "feat": "log_return_momentum",
+  "thr": 0.05,
+  "mean_ret": 4717.518736091451,
+  "hit": 0.5833333333333334,
+  "sharpe_step": 0.07252783448201659
+ },
+ {
+  "feat": "log_return_momentum",
+  "thr": 0.1,
+  "mean_ret": 2548.7500584646546,
+  "hit": 0.3333333333333333,
+  "sharpe_step": 0.054444797865602086
+ }
+]
