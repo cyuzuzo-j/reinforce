@@ -1,0 +1,32 @@
+eval 912
+                       fwd1    fwd6
+logit_flow_z        -0.0376  0.0026
+log_return_momentum  0.0659  0.1772
+rsi                  0.1335  0.3089
+macd_line            0.1577  0.4023
+atr_norm            -0.1525 -0.4005
+train 3648
+                       fwd1    fwd6
+logit_flow_z         0.0219  0.0313
+log_return_momentum  0.0928  0.2018
+rsi                  0.1452  0.3382
+macd_line            0.1699  0.4023
+atr_norm            -0.1696 -0.4108
+collinearity (spearman, all):
+                     logit_flow_z  log_return_momentum  ...  macd_line  atr_norm
+logit_flow_z                1.000                0.395  ...      0.165    -0.199
+log_return_momentum         0.395                1.000  ...      0.516    -0.534
+rsi                         0.411                0.604  ...      0.819    -0.731
+macd_line                   0.165                0.516  ...      1.000    -0.805
+atr_norm                   -0.199               -0.534  ...     -0.805     1.000
+
+[5 rows x 5 columns]
+---- per-market spearman(flow_z, macd_line), (flow_z, mom)
+syn-0000 0.0 0.358 0.301 raw-vs-z 0.942 close0/-1 0.767 0.093
+syn-0001 1.0 0.446 0.551 raw-vs-z 0.949 close0/-1 0.59 0.911
+syn-0002 0.0 0.214 0.406 raw-vs-z 0.982 close0/-1 0.244 0.01
+syn-0003 0.0 0.413 0.425 raw-vs-z 0.989 close0/-1 0.266 0.01
+syn-0004 1.0 -0.088 0.087 raw-vs-z 0.99 close0/-1 0.204 0.982
+syn-0005 1.0 0.276 0.343 raw-vs-z 0.986 close0/-1 0.211 0.964
+syn-0006 0.0 0.394 0.343 raw-vs-z 0.967 close0/-1 0.392 0.042
+syn-0007 0.0 0.185 0.445 raw-vs-z 0.943 close0/-1 0.768 0.045

@@ -11,3 +11,4 @@ dist/
 *.pyc
 runs/
 runs_*.log
+data_synth/
