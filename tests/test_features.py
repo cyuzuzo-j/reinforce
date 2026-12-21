@@ -44,12 +44,13 @@ def _fresh_registry():
     from polymarket_gym import features
     from polymarket_gym.features import registry
 
-    keep = {"polymarket_gym.features.registry", "polymarket_gym.features.base"}
+    # Keep base/registry loaded: deleting `registry` would make re-imported
+    # feature modules register into a fresh, orphaned dict that the package
+    # (and `features.get`) never sees.
+    core = {"polymarket_gym.features.base", "polymarket_gym.features.registry"}
     for mod_name in list(sys.modules):
-        if mod_name.startswith("polymarket_gym.features.") and mod_name not in keep:
+        if mod_name.startswith("polymarket_gym.features.") and mod_name not in core:
             del sys.modules[mod_name]
-    # `_discovered` lives on the registry module; resetting a copy on the
-    # package is a no-op and left the registry permanently empty.
     registry._REGISTRY.clear()
     registry._discovered = False
     registry.discover()
@@ -122,9 +123,7 @@ def test_extra_features_extend_observation_space(in_memory_feed_factory):
     bars = make_two_phase_bars(120, open_price=0.4, close_price=0.6)
 
     env_a = PolymarketDirectionalEnv(config=base, feed=in_memory_feed_factory(bars))
-    env_b = PolymarketDirectionalEnv(
-        config=enriched, feed=in_memory_feed_factory(bars, cfg=enriched)
-    )
+    env_b = PolymarketDirectionalEnv(config=enriched, feed=in_memory_feed_factory(bars, cfg=enriched))
     assert env_a.observation_space["window"].shape == (8, N_WINDOW_FEATURES)
     assert env_b.observation_space["window"].shape == (8, N_WINDOW_FEATURES + 2)
 

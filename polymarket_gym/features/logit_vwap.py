@@ -33,13 +33,13 @@ def _vwap_anchor(logit: pd.Series, volume: pd.Series, window: int) -> pd.Series:
 
 @register
 @dataclass
-class LogitVWAPZ:
+class LogitVWAPExpZ:
     """Volume-anchored mean-reversion signal in logit (probability) space."""
 
     window: int = 24
     eps: float = 1e-4
     clip_z: float = 5.0
-    name: str = "logit_vwap_z"
+    name: str = "logit_vwap_expz"
 
     def compute(self, history_df: pd.DataFrame) -> pd.Series:
         """Full causal series over ``history_df`` (exposed for leakage tests)."""
@@ -56,8 +56,8 @@ class LogitVWAPZ:
     def apply(self, window_df: pd.DataFrame, history_df: pd.DataFrame) -> pd.DataFrame:
         z = self.compute(history_df).reindex(window_df.index)
         values = z.to_numpy(dtype=np.float32)
-        assert values.shape == (len(window_df),), "logit_vwap_z length mismatch"
-        assert np.isfinite(values).all(), "logit_vwap_z produced non-finite values"
-        assert (np.abs(values) <= self.clip_z).all(), "logit_vwap_z escaped clip bounds"
+        assert values.shape == (len(window_df),), "logit_vwap_expz length mismatch"
+        assert np.isfinite(values).all(), "logit_vwap_expz produced non-finite values"
+        assert (np.abs(values) <= self.clip_z).all(), "logit_vwap_expz escaped clip bounds"
         window_df[self.name] = values
         return window_df

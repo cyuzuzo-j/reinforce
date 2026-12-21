@@ -8,7 +8,7 @@ mkdir -p $S/runs
 for d in edge null; do
   for s in 0 1; do
     run $d $s base "" &
-    run $d $s feat "--extra-features logit_vwap_z" &
+    run $d $s feat "--extra-features logit_vwap_expz" &
   done
   wait
 done

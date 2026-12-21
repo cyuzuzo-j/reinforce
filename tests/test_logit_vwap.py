@@ -1,4 +1,4 @@
-"""Leakage and integration tests for the ``logit_vwap_z`` feature."""
+"""Leakage and integration tests for the ``logit_vwap_expz`` feature."""
 from __future__ import annotations
 
 import numpy as np
@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 
 from polymarket_gym.features import build, discover
-from polymarket_gym.features.logit_vwap import LogitVWAPZ as _REGISTERED
+from polymarket_gym.features.logit_vwap import LogitVWAPExpZ as _REGISTERED
 
 
 def _bars(n: int = 200, seed: int = 0) -> pd.DataFrame:
@@ -26,7 +26,7 @@ def feat():
 
 def test_registered():
     discover()
-    assert build(["logit_vwap_z"])[0].name == "logit_vwap_z"
+    assert build(["logit_vwap_expz"])[0].name == "logit_vwap_expz"
 
 
 def test_prefix_invariance(feat):
@@ -70,7 +70,7 @@ def test_output_contract(feat):
     df = _bars()
     window = df.tail(32).copy()
     out = feat.apply(window.copy(), df)
-    col = out["logit_vwap_z"]
+    col = out["logit_vwap_expz"]
     assert not col.isnull().any()
     assert col.shape == (32,)
     assert col.abs().max() <= feat.clip_z
@@ -91,7 +91,7 @@ def test_env_observation_extends(in_memory_feed_factory):
 
     cfg = EnvConfig(
         bar_size="1h", lookback=8, min_bars_per_episode=24,
-        extra_features=("logit_vwap_z",),
+        extra_features=("logit_vwap_expz",),
     )
     bars = make_two_phase_bars(120, open_price=0.4, close_price=0.6)
     env = PolymarketDirectionalEnv(config=cfg, feed=in_memory_feed_factory(bars, cfg=cfg))

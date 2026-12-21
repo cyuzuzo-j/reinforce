@@ -1,0 +1,370 @@
+{
+ "base_s0": {
+  "n_eval_markets": 12,
+  "mean_total_return": 0.0,
+  "std_total_return": 0.0,
+  "mean_sharpe_step": 0.0,
+  "episodes": [
+   {
+    "market_id": "syn-0048",
+    "total_return": 0.0,
+    "sharpe_step": 0.0,
+    "n_steps": 113,
+    "buy_actions": 0
+   },
+   {
+    "market_id": "syn-0049",
+    "total_return": 0.0,
+    "sharpe_step": 0.0,
+    "n_steps": 113,
+    "buy_actions": 0
+   },
+   {
+    "market_id": "syn-0050",
+    "total_return": 0.0,
+    "sharpe_step": 0.0,
+    "n_steps": 113,
+    "buy_actions": 0
+   },
+   {
+    "market_id": "syn-0051",
+    "total_return": 0.0,
+    "sharpe_step": 0.0,
+    "n_steps": 113,
+    "buy_actions": 0
+   },
+   {
+    "market_id": "syn-0052",
+    "total_return": 0.0,
+    "sharpe_step": 0.0,
+    "n_steps": 113,
+    "buy_actions": 0
+   },
+   {
+    "market_id": "syn-0053",
+    "total_return": 0.0,
+    "sharpe_step": 0.0,
+    "n_steps": 113,
+    "buy_actions": 0
+   },
+   {
+    "market_id": "syn-0054",
+    "total_return": 0.0,
+    "sharpe_step": 0.0,
+    "n_steps": 113,
+    "buy_actions": 0
+   },
+   {
+    "market_id": "syn-0055",
+    "total_return": 0.0,
+    "sharpe_step": 0.0,
+    "n_steps": 113,
+    "buy_actions": 0
+   },
+   {
+    "market_id": "syn-0056",
+    "total_return": 0.0,
+    "sharpe_step": 0.0,
+    "n_steps": 113,
+    "buy_actions": 0
+   },
+   {
+    "market_id": "syn-0057",
+    "total_return": 0.0,
+    "sharpe_step": 0.0,
+    "n_steps": 113,
+    "buy_actions": 0
+   },
+   {
+    "market_id": "syn-0058",
+    "total_return": 0.0,
+    "sharpe_step": 0.0,
+    "n_steps": 113,
+    "buy_actions": 0
+   },
+   {
+    "market_id": "syn-0059",
+    "total_return": 0.0,
+    "sharpe_step": 0.0,
+    "n_steps": 113,
+    "buy_actions": 0
+   }
+  ]
+ },
+ "base_s1": {
+  "n_eval_markets": 12,
+  "mean_total_return": 0.08012293488487247,
+  "std_total_return": 0.4001322322454436,
+  "mean_sharpe_step": 0.025878451487244564,
+  "episodes": [
+   {
+    "market_id": "syn-0048",
+    "total_return": -0.5119217070457658,
+    "sharpe_step": -0.06870083360722669,
+    "n_steps": 113,
+    "buy_actions": 19
+   },
+   {
+    "market_id": "syn-0049",
+    "total_return": -0.3601910445404478,
+    "sharpe_step": -0.13779991428939542,
+    "n_steps": 113,
+    "buy_actions": 4
+   },
+   {
+    "market_id": "syn-0050",
+    "total_return": 0.16944139639529743,
+    "sharpe_step": 0.06494024595051363,
+    "n_steps": 113,
+    "buy_actions": 82
+   },
+   {
+    "market_id": "syn-0051",
+    "total_return": -0.017726777856925335,
+    "sharpe_step": -0.010792339735617329,
+    "n_steps": 113,
+    "buy_actions": 17
+   },
+   {
+    "market_id": "syn-0052",
+    "total_return": 0.8243981198938097,
+    "sharpe_step": 0.11292899580592256,
+    "n_steps": 113,
+    "buy_actions": 20
+   },
+   {
+    "market_id": "syn-0053",
+    "total_return": 0.20159047328993362,
+    "sharpe_step": 0.07918745281227058,
+    "n_steps": 113,
+    "buy_actions": 68
+   },
+   {
+    "market_id": "syn-0054",
+    "total_return": 0.025116280889403875,
+    "sharpe_step": 0.13773673949216575,
+    "n_steps": 113,
+    "buy_actions": 22
+   },
+   {
+    "market_id": "syn-0055",
+    "total_return": 0.046494857085348285,
+    "sharpe_step": 0.03296334551527639,
+    "n_steps": 113,
+    "buy_actions": 45
+   },
+   {
+    "market_id": "syn-0056",
+    "total_return": 0.8695023433403162,
+    "sharpe_step": 0.13773933134672844,
+    "n_steps": 113,
+    "buy_actions": 23
+   },
+   {
+    "market_id": "syn-0057",
+    "total_return": 0.006708244545920783,
+    "sharpe_step": 0.011750664252104456,
+    "n_steps": 113,
+    "buy_actions": 82
+   },
+   {
+    "market_id": "syn-0058",
+    "total_return": -0.31288658808628433,
+    "sharpe_step": -0.07802603488615956,
+    "n_steps": 113,
+    "buy_actions": 8
+   },
+   {
+    "market_id": "syn-0059",
+    "total_return": 0.020949620707862993,
+    "sharpe_step": 0.028613765190351987,
+    "n_steps": 113,
+    "buy_actions": 28
+   }
+  ]
+ },
+ "feat_s0": {
+  "n_eval_markets": 12,
+  "mean_total_return": 0.040902729450162344,
+  "std_total_return": 0.3051026901985431,
+  "mean_sharpe_step": 0.03260275630759439,
+  "episodes": [
+   {
+    "market_id": "syn-0048",
+    "total_return": -0.85413752602994,
+    "sharpe_step": -0.11813854907071894,
+    "n_steps": 113,
+    "buy_actions": 15
+   },
+   {
+    "market_id": "syn-0049",
+    "total_return": 0.0,
+    "sharpe_step": 0.0,
+    "n_steps": 113,
+    "buy_actions": 0
+   },
+   {
+    "market_id": "syn-0050",
+    "total_return": 0.15826953035012625,
+    "sharpe_step": 0.06167914048788697,
+    "n_steps": 113,
+    "buy_actions": 40
+   },
+   {
+    "market_id": "syn-0051",
+    "total_return": 0.45658232293545176,
+    "sharpe_step": 0.10199817824926449,
+    "n_steps": 113,
+    "buy_actions": 44
+   },
+   {
+    "market_id": "syn-0052",
+    "total_return": 0.0,
+    "sharpe_step": 0.0,
+    "n_steps": 113,
+    "buy_actions": 0
+   },
+   {
+    "market_id": "syn-0053",
+    "total_return": 0.20541782392054553,
+    "sharpe_step": 0.0755188002528669,
+    "n_steps": 113,
+    "buy_actions": 47
+   },
+   {
+    "market_id": "syn-0054",
+    "total_return": 0.0,
+    "sharpe_step": 0.0,
+    "n_steps": 113,
+    "buy_actions": 0
+   },
+   {
+    "market_id": "syn-0055",
+    "total_return": 0.1365349051454674,
+    "sharpe_step": 0.062241981902976515,
+    "n_steps": 113,
+    "buy_actions": 80
+   },
+   {
+    "market_id": "syn-0056",
+    "total_return": 0.0,
+    "sharpe_step": 0.0,
+    "n_steps": 113,
+    "buy_actions": 0
+   },
+   {
+    "market_id": "syn-0057",
+    "total_return": 0.0564491390334354,
+    "sharpe_step": 0.06947436137736818,
+    "n_steps": 113,
+    "buy_actions": 8
+   },
+   {
+    "market_id": "syn-0058",
+    "total_return": 0.0,
+    "sharpe_step": 0.0,
+    "n_steps": 113,
+    "buy_actions": 0
+   },
+   {
+    "market_id": "syn-0059",
+    "total_return": 0.33171655804686173,
+    "sharpe_step": 0.13845916249148854,
+    "n_steps": 113,
+    "buy_actions": 51
+   }
+  ]
+ },
+ "feat_s1": {
+  "n_eval_markets": 12,
+  "mean_total_return": -0.0789401228710019,
+  "std_total_return": 0.5549146974902708,
+  "mean_sharpe_step": 0.04633483193769308,
+  "episodes": [
+   {
+    "market_id": "syn-0048",
+    "total_return": -0.9237868285687223,
+    "sharpe_step": -0.09841601711835145,
+    "n_steps": 113,
+    "buy_actions": 68
+   },
+   {
+    "market_id": "syn-0049",
+    "total_return": 0.0,
+    "sharpe_step": 0.0,
+    "n_steps": 113,
+    "buy_actions": 0
+   },
+   {
+    "market_id": "syn-0050",
+    "total_return": -0.09261943197271816,
+    "sharpe_step": -0.027528977911391705,
+    "n_steps": 113,
+    "buy_actions": 94
+   },
+   {
+    "market_id": "syn-0051",
+    "total_return": 0.21879980873320726,
+    "sharpe_step": 0.06334233936370373,
+    "n_steps": 113,
+    "buy_actions": 80
+   },
+   {
+    "market_id": "syn-0052",
+    "total_return": 0.23201441499610453,
+    "sharpe_step": 0.09633125360449667,
+    "n_steps": 113,
+    "buy_actions": 4
+   },
+   {
+    "market_id": "syn-0053",
+    "total_return": 0.34374700862806895,
+    "sharpe_step": 0.10167375711362857,
+    "n_steps": 113,
+    "buy_actions": 102
+   },
+   {
+    "market_id": "syn-0054",
+    "total_return": -0.9999999999999996,
+    "sharpe_step": 0.16330806866313877,
+    "n_steps": 113,
+    "buy_actions": 31
+   },
+   {
+    "market_id": "syn-0055",
+    "total_return": 0.08744273333978803,
+    "sharpe_step": 0.04489495640889319,
+    "n_steps": 113,
+    "buy_actions": 98
+   },
+   {
+    "market_id": "syn-0056",
+    "total_return": 0.6698821351163391,
+    "sharpe_step": 0.14129070648904044,
+    "n_steps": 113,
+    "buy_actions": 6
+   },
+   {
+    "market_id": "syn-0057",
+    "total_return": 0.037305511488687326,
+    "sharpe_step": 0.04127301265826861,
+    "n_steps": 113,
+    "buy_actions": 113
+   },
+   {
+    "market_id": "syn-0058",
+    "total_return": -1.0,
+    "sharpe_step": -0.10118751806134252,
+    "n_steps": 113,
+    "buy_actions": 24
+   },
+   {
+    "market_id": "syn-0059",
+    "total_return": 0.4799331737872221,
+    "sharpe_step": 0.13103640204223266,
+    "n_steps": 113,
+    "buy_actions": 102
+   }
+  ]
+ }
+}

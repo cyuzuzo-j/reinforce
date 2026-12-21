@@ -28,7 +28,7 @@ def episode(model, env, mid):
 
 def ic(data):
     l = MarketLoader(f"data/{data}/markets.parquet", f"data/{data}/quant_sample.parquet")
-    tr, ev = chronological_split(l, EnvConfig()); f = get("logit_vwap_z"); res = {}
+    tr, ev = chronological_split(l, EnvConfig()); f = get("logit_vwap_expz"); res = {}
     for name, ids in (("train", tr), ("eval", ev)):
         zs, ys = [], []
         for mid in ids:
@@ -44,7 +44,7 @@ def ic(data):
 
 for data in ("edge", "null"):
     l, ev, res = ic(data); out[f"ic_{data}"] = res
-    for arm, feats in (("base", ()), ("feat", ("logit_vwap_z",))):
+    for arm, feats in (("base", ()), ("feat", ("logit_vwap_expz",))):
         for s in (0, 1):
             run = S / "runs" / f"{data}_{arm}_s{s}"
             if not (run / "final_model.zip").exists(): continue
