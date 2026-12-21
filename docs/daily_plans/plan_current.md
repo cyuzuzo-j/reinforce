@@ -1,84 +1,75 @@
-# Daily feature plan — 2026-12-14
+# Daily Feature Plan — 2026-12-20: `logit_vwap_pressure`
 
-## Historical context (STATE 1 findings)
+## 0. Historical context (what is NOT being repeated)
 
-| Feature (registry name) | Hyper-params | Space | Added in |
+| Registered feature | Space | Inputs | Hyper-params |
 |---|---|---|---|
-| `sma_close` | window=10 | raw price | 9b43d9d |
-| `log_return_momentum` | lookback=5 | log price | 9b43d9d |
-| `rsi` | window=14 | raw price diff | 6bab844 |
-| `macd` (cols `macd_line`, `macd_signal`) | 12/26/9 | raw price EMA | 6bab844 |
-| `bollinger_bands` | 20, 2σ | raw price | 6bab844 |
-| `atr` | 14 | raw price | 6bab844 |
+| `sma_close` | linear price | close | window=10 |
+| `log_return_momentum` | log price | close | lookback=5 |
+| `rsi` | linear Δprice | close | window=14 |
+| `macd` | linear price | close | 12/26/9 EWM |
+| `bollinger_bands` | linear price | close | 20, 2σ |
+| `atr` | linear price | high/low/close | 14 |
 
-No `experiment/feature-eng-*` branches exist yet; this is the first run.
-Every prior feature is an equity-style indicator in **price** space. None
-accounts for the bounded `[0, 1]` support of a prediction-market price,
-and none uses traded volume. Note: `macd` and `bollinger_bands` emit column
-names that differ from their registry name, so they cannot be used through
-`EnvConfig.extra_features` (which looks up a column per name) — a latent bug,
-not fixed today.
+Every existing feature is a transform of the *price path only*. None uses the
+`volume_usd / volume_tokens` cross-ratio, and none works in **logit
+(probability-odds) space**, which is the natural geometry of a bounded
+binary-outcome price. Today's feature is a cross-feature ratio in a new space.
 
-## Proposed features (new module `polymarket_gym/features/logit_flow.py`)
+Side observation: `macd`, `bollinger_bands` and `atr` write columns whose names
+differ from their registry `name`, so `spaces._extra_features_block` rejects
+them. They are unusable through `--extra-features` today. Not fixed here (out of
+scope, flagged in EVALUATION_README).
 
-Let `p_t` be the bar close, `ε = 1e-4`, and
+## 1. Mathematical definition
 
-    L_t = logit(clip(p_t, ε, 1-ε)) = ln(p_t / (1 - p_t))
-    r_t = L_t - L_{t-1}             (r_0 := 0)
+Per bar *t*, with ε = 1e-4:
 
-### 1. `logit_return_z` (window `w = 24`, `min_periods = 6`)
+1. Bar VWAP (YES-token units):
+   `vwap_t = volume_usd_t / volume_tokens_t` if `volume_tokens_t > 0`, else NaN.
+2. Clip into the open simplex: `p ↦ clip(p, ε, 1-ε)` for both `vwap_t` and `close_t`.
+3. Logit gap ("pressure"):
+   `d_t = logit(close_t) - logit(vwap_t)`, `logit(p) = ln(p / (1-p))`.
+4. Imputation (explicit): empty bars have no VWAP → `d_t = NaN` → **set to 0**
+   (no trades ⇒ no intrabar pressure; deliberately *not* forward-filled because
+   carrying stale pressure into idle bars would fabricate signal).
+5. Causal rolling standardisation (window W = 48, min_periods = 8):
+   `z_t = (d_t - mean(d_{t-W+1..t})) / std(d_{t-W+1..t})`
+   — only past and present bars; no global `.mean()`/`.std()`.
+6. Post-processing: std < 1e-9 or warm-up NaN → forward-fill then 0-fill;
+   finally clip to [-5, 5] and cast to float32.
 
-    σ_t   = std(r_{t-w+1..t})       (rolling, causal, ddof=1)
-    z_t   = clip(r_t / σ_t, -5, 5)
+Output column: `logit_vwap_pressure` (name == registry name, so the env accepts it).
 
-### 2. `logit_flow_imbalance` (flow window `k = 12`, vol window `w = 24`)
+## 2. Theoretical edge (alpha)
 
-    ω_t   = ln(1 + volume_usd_t)
-    D_t   = Σ_{j<k} ω_{t-j} r_{t-j} / Σ_{j<k} ω_{t-j}     (volume-weighted logit drift)
-    F_t   = clip(D_t · sqrt(k) / σ_t, -5, 5)
+- `close > vwap` means the bar's volume-weighted trading happened *below* where
+  the bar finished: late-bar buyers lifted price, i.e. aggressive buy-side
+  order flow at the end of the bar. On thin prediction-market CLOBs, informed
+  flow is persistent (Kyle 1985), so intrabar terminal pressure should carry
+  short-horizon continuation in the next bar(s).
+- Logit space: a 1¢ move at p=0.50 and at p=0.97 carry very different
+  information. Logit differences equalise this, making the signal comparable
+  across a market's lifetime and across markets.
+- Rolling z-scoring adapts to each market's micro-structure regime (tick size,
+  liquidity) without looking ahead.
 
-All statistics are trailing (`.rolling`) windows; no global `.mean()/.std()`.
-Imputation: warm-up NaNs (fewer than `min_periods` bars, or σ_t = 0 on a
-flat market) are forward-filled then zero-filled — zero meaning "no signal".
+## 3. Validation strategy
 
-## Theoretical edge (alpha)
-
-1. **Bayesian additivity.** Under Bayes' rule, evidence updates the
-   log-odds additively. A move 0.50→0.51 (Δlogit≈0.04) is much less
-   information than 0.97→0.98 (Δlogit≈0.42). Price-space indicators
-   (all six existing ones) systematically under-weight moves near the
-   boundaries, which is exactly where Polymarket markets spend their last
-   bars before resolution.
-2. **Regime-relative scaling.** Dividing by trailing σ makes the signal
-   comparable across markets with very different liquidity, so a single
-   policy can share weights across markets.
-3. **Informed-flow proxy.** Weighting logit returns by log-volume
-   separates moves carried by size (likely informed) from thin-book
-   flicker. `F_t` is a cross-feature (price × volume), complementary to
-   `z_t` (price only).
-
-## Validation strategy
-
-1. **Causality proof (unit tests):** for every t, the feature computed on
-   `history[:t+1]` must equal the feature computed on the full history at
-   row t (prefix invariance).
-2. **Future perturbation:** randomise every bar after t; all rows ≤ t must
-   be byte-identical.
-3. **Shifted-target leakage test:** construct the target `y_t = r_{t+1}`
-   (target shifted forward). On a driftless random walk, `|corr(f_t, y_t)|`
-   must be small, while a deliberately leaky control (`f` built from
-   `r.shift(-1)`) must show `|corr| > 0.5` — proving the test has power.
-4. **Chronological split RL run:** `scripts/train.py` with its built-in
-   `chronological_split` (markets sorted by `end_date`, most recent 20 %
-   held out — no shuffling). A/B: baseline (no extras) vs. treatment
-   (`logit_return_z logit_flow_imbalance`), same seed and timesteps.
-   Report eval episode return and per-episode Sharpe from the monitors.
-
-### Known constraint
-The agent proxy blocks `huggingface.co`, so the real SII-WANGZJ dataset
-cannot be fetched. Validation runs on a synthetic dataset written in the
-exact `MarketLoader` parquet schema (`scripts/build_synthetic.py`). The
-generator is a logit random walk with a weak drift toward the eventual
-outcome and volume *independent* of returns, so no signal is planted for
-feature 2. Training numbers are therefore a pipeline smoke test, not evidence
-of alpha.
+1. **Unit / leakage tests** (`tests/test_logit_vwap_pressure.py`):
+   - *Truncation invariance*: feature at bar t computed on `history[:t+1]`
+     equals feature at bar t computed on the full history → future bars cannot
+     affect the past.
+   - *Future-shock test*: perturbing all bars after t leaves values ≤ t unchanged.
+   - *Shifted-target test*: correlation of the feature with a pure-noise
+     future target shifted forward is ~0 and the feature is unchanged when the
+     target column is appended.
+   - NaN-free, bounded, correct shape, zero-volume bars → 0.
+   - Env integration: `check_env` passes with the feature in `extra_features`;
+     `reset()`/`step()` produce `(lookback, N_WINDOW_FEATURES+1)` windows.
+2. **Chronological split** via existing `training.splits.chronological_split`
+   (markets sorted by `end_date`, last 20 % held out; no shuffling).
+3. **Bounded A/B training** via `scripts/train.py` (real SB3/PyTorch PPO):
+   baseline (no extra features) vs. `--extra-features logit_vwap_pressure`,
+   same seed, same timesteps. Compare eval mean reward, return and per-episode
+   Sharpe on the held-out (later) markets.
