@@ -44,11 +44,12 @@ def _fresh_registry():
     from polymarket_gym import features
     from polymarket_gym.features import registry
 
-    # Keep base/registry loaded: everything else holds references to their
-    # globals, so evicting them leaves `discover()` pointing at a stale flag.
-    keep = {"polymarket_gym.features.base", "polymarket_gym.features.registry"}
+    # Keep base/registry loaded: deleting `registry` would make re-imported
+    # feature modules register into a fresh, orphaned dict that the package
+    # (and `features.get`) never sees.
+    core = {"polymarket_gym.features.base", "polymarket_gym.features.registry"}
     for mod_name in list(sys.modules):
-        if mod_name.startswith("polymarket_gym.features.") and mod_name not in keep:
+        if mod_name.startswith("polymarket_gym.features.") and mod_name not in core:
             del sys.modules[mod_name]
     registry._REGISTRY.clear()
     registry._discovered = False
