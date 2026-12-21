@@ -4,7 +4,7 @@ Runs one full episode per eval market (chronological split, no shuffling) and
 reports per-episode return plus a bar-level Sharpe ratio of portfolio returns.
 
 Usage:
-    python scripts/eval_backtest.py --model runs/x/final_model.zip --data-dir data \
+    python scripts/eval_backtest_20261125.py --model runs/x/final_model.zip --data-dir data \
         [--extra-features logit_flow_z] --out-json runs/x/backtest.json
 """
 from __future__ import annotations

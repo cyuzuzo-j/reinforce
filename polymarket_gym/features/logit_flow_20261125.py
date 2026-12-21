@@ -1,6 +1,6 @@
 """Volume-weighted log-odds momentum, z-scored with strictly-past statistics.
 
-See ``docs/daily_plans/plan_current.md`` for the derivation and the alpha thesis.
+See ``docs/daily_plans/plan_20261125.md`` for the derivation and the alpha thesis.
 """
 from __future__ import annotations
 

@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from polymarket_gym.features.logit_flow import (
+from polymarket_gym.features.logit_flow_20261125 import (
     LogitFlowZ,
     causal_expanding_zscore,
     logit,

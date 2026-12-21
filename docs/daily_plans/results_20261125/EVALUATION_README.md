@@ -3,9 +3,14 @@
 **Verdict: DO NOT MERGE the feature into the default observation set.** The infrastructure fixes and the
 leakage-test harness are worth keeping; the alpha claim is unsupported.
 
+> **Status on `main` (merged 2026-12-21): opt-in only, unvalidated.** The transform is registered as
+> `logit_flow_z` but is *not* in any default observation set (`EnvConfig.extra_features` defaults to `()`).
+> It is used only if someone passes `--extra-features logit_flow_z`. The run's files were moved to
+> date-suffixed paths (`*_20261125`) so they don't collide with later runs on `main`.
+
 ## 1. Context & overview
 
-New registered transform `logit_flow_z` (`polymarket_gym/features/logit_flow.py`). Full plan: `docs/daily_plans/plan_current.md`.
+New registered transform `logit_flow_z` (`polymarket_gym/features/logit_flow_20261125.py`). Full plan: `docs/daily_plans/plan_20261125.md`.
 
 ```
 ℓ_t  = logit(clip(close_t, 1e-4, 1-1e-4))
@@ -22,8 +27,8 @@ Also in this branch:
 * **Bug fix:** `tests/test_features.py::_fresh_registry` reset `features._discovered` on the *package*, not on the
   registry module, so 4 pre-existing tests failed with an empty registry. It now resets `registry` state and keeps
   `base`/`registry` modules loaded.
-* `scripts/make_synthetic_sample.py`: a synthetic dataset in the real loader schema (see the data caveat below).
-* `scripts/eval_backtest.py`: a deterministic out-of-sample backtest that reports Sharpe and returns.
+* `scripts/make_synthetic_sample_20261125.py`: a synthetic dataset in the real loader schema (see the data caveat below).
+* `scripts/eval_backtest_20261125.py`: a deterministic out-of-sample backtest that reports Sharpe and returns.
 
 ### Leakage proofs (all passing; `pytest`: 54 passed)
 | Test | What it proves |

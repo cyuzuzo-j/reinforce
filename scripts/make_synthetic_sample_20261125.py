@@ -5,7 +5,7 @@ level whose sign matches the resolved outcome, plus i.i.d. trade noise. Volume i
 lognormal and *independent* of price moves, so no flow-based edge is planted.
 
 Usage:
-    python scripts/make_synthetic_sample.py --out data/ --n-markets 60 --seed 0
+    python scripts/make_synthetic_sample_20261125.py --out data/ --n-markets 60 --seed 0
 """
 from __future__ import annotations
 
