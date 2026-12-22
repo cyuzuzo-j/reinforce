@@ -1,75 +1,87 @@
-# Daily Feature Plan — 2026-12-20: `logit_vwap_pressure`
+# Plan, 2026-12-22 (second run): `logit_channel_position`
 
-## 0. Historical context (what is NOT being repeated)
+This is the first run on real Polymarket data. Every earlier run (2026-11-25 to
+2026-12-22) used synthetic data because Hugging Face was blocked. Earlier plans are
+kept as `plan_<date>.md`.
 
-| Registered feature | Space | Inputs | Hyper-params |
+## 0. What has been tried
+
+Trailing momentum, velocity, efficiency ratio, VWAP gap/pressure, signed flow, Chaikin
+flow, Amihud, volume surprise, range/close variance ratio, and a variance-implied clock
+(unmerged branch). Windows were 3 to 48 bars, plus one 168-bar normaliser. None was
+recommended for merging. No range-extreme (channel) feature has been tested.
+
+## 1. Formula
+
+All terms are 1h bars of one market. Row t uses closes at bars t-167 ... t only.
+
+```
+l_t   = logit(clip(close_t, 0.005, 0.995))
+hi_t  = max(l_{t-167..t})        min_periods = 24
+lo_t  = min(l_{t-167..t})        min_periods = 24
+out_t = (2 l_t - hi_t - lo_t) / max(hi_t - lo_t, 0.2)      in [-1, 1]
+```
+
+- +1 means the price is at its 7-day high, -1 at its 7-day low.
+- The 0.2 floor (about 5 cents at p = 0.5) pulls quiet markets smoothly towards 0
+  instead of turning one-tick moves into +-1.
+- Warm-up rows (< 24 bars) are 0. That is also the mid-channel value, but both mean
+  the same to the hypothesis: no predicted drift.
+- Closes, not highs and lows, set the channel, so a single stray print matters less.
+
+The policy sees 32 bars. This feature summarises 168, so it carries information the
+network cannot derive from its other inputs.
+
+## 2. Expected edge
+
+Hypothesis: **positive** drift after prices near the 7-day high, negative near the low.
+Traders anchor on the recent range (George and Hwang's 52-week-high effect), so news that
+pushes the price to an extreme is under-reacted to. The other side is holders who take
+profit at the top of the range, and resting limit orders left at old levels. It could persist
+because hourly moves in small markets are worth too little to attract large arbitrageurs.
+The rival explanation is overreaction or bid-ask bounce, which gives the opposite sign.
+
+## 3. Validation
+
+**Data.** SII-WANGZJ/Polymarket_data, release v2026-12-14,
+`scripts/build_real_sample_20261222.py`. Binary markets, volume >= $10k, 200 to 1000 hourly
+bars, at least one trade per bar on average, one market per event.
+
+| Split | First trade from | End date before | Markets |
 |---|---|---|---|
-| `sma_close` | linear price | close | window=10 |
-| `log_return_momentum` | log price | close | lookback=5 |
-| `rsi` | linear Δprice | close | window=14 |
-| `macd` | linear price | close | 12/26/9 EWM |
-| `bollinger_bands` | linear price | close | 20, 2σ |
-| `atr` | linear price | high/low/close | 14 |
+| Train | 2024-01-02 | 2025-03-01 | 400 |
+| Validation | 2025-03-08 | 2025-06-01 | 100 |
+| Test | 2025-06-08 | 2025-10-01 | 200 |
 
-Every existing feature is a transform of the *price path only*. None uses the
-`volume_usd / volume_tokens` cross-ratio, and none works in **logit
-(probability-odds) space**, which is the natural geometry of a bounded
-binary-outcome price. Today's feature is a cross-feature ratio in a new space.
+Splits do not overlap in calendar time and have a 7-day embargo, equal to the longest
+feature window. Selecting on volume, bar count and trade count uses hindsight. It affects
+both arms equally but makes absolute returns untrustworthy.
 
-Side observation: `macd`, `bollinger_bands` and `atr` write columns whose names
-differ from their registry `name`, so `spaces._extra_features_block` rejects
-them. They are unusable through `--extra-features` today. Not fixed here (out of
-scope, flagged in EVALUATION_README).
+**Clock leak.** `time_to_resolution_frac` counts down to the last trade, which nobody
+knows live (found by the previous run). Leaving it in would break the leakage rules, so
+both arms zero it through a new opt-in flag, `--mask-clock`. The default is unchanged.
 
-## 1. Mathematical definition
+**Training.** `scripts/train.py`, seeds 0 to 4, 200,000 steps, 4 envs, `--n-steps 1024`,
+`--initial-cash 1` (the previous run found that this helps the critic), fee 10 bps, other
+settings default. The arms differ only by `--extra-features logit_channel_position`. The
+final model is scored, not the best checkpoint, because that is picked on 3 episodes.
 
-Per bar *t*, with ε = 1e-4:
+**Metrics.** On validation: rank IC against `close_{t+24} - open_{t+1}`, the price
+change available after acting at t. The partial IC controls for close, 1h, 8h and 32h
+logit returns, and the same channel computed on 32 bars. On test, once: mean return per market, Sharpe
+across markets, and Sharpe of the equal-weight daily portfolio, at 10 bps and at 100 bps.
+Intervals are 95 % and resample whole markets.
 
-1. Bar VWAP (YES-token units):
-   `vwap_t = volume_usd_t / volume_tokens_t` if `volume_tokens_t > 0`, else NaN.
-2. Clip into the open simplex: `p ↦ clip(p, ε, 1-ε)` for both `vwap_t` and `close_t`.
-3. Logit gap ("pressure"):
-   `d_t = logit(close_t) - logit(vwap_t)`, `logit(p) = ln(p / (1-p))`.
-4. Imputation (explicit): empty bars have no VWAP → `d_t = NaN` → **set to 0**
-   (no trades ⇒ no intrabar pressure; deliberately *not* forward-filled because
-   carrying stale pressure into idle bars would fabricate signal).
-5. Causal rolling standardisation (window W = 48, min_periods = 8):
-   `z_t = (d_t - mean(d_{t-W+1..t})) / std(d_{t-W+1..t})`
-   — only past and present bars; no global `.mean()`/`.std()`.
-6. Post-processing: std < 1e-9 or warm-up NaN → forward-fill then 0-fill;
-   finally clip to [-5, 5] and cast to float32.
+**Power.** Binary payoffs give per-market returns a spread near 100 %, so 200 markets
+will miss any edge below roughly 10 percentage points per market.
 
-Output column: `logit_vwap_pressure` (name == registry name, so the env accepts it).
+## 4. Rejection rule (fixed before training)
 
-## 2. Theoretical edge (alpha)
+Reject for the default observation set if **any** of these holds:
 
-- `close > vwap` means the bar's volume-weighted trading happened *below* where
-  the bar finished: late-bar buyers lifted price, i.e. aggressive buy-side
-  order flow at the end of the bar. On thin prediction-market CLOBs, informed
-  flow is persistent (Kyle 1985), so intrabar terminal pressure should carry
-  short-horizon continuation in the next bar(s).
-- Logit space: a 1¢ move at p=0.50 and at p=0.97 carry very different
-  information. Logit differences equalise this, making the signal comparable
-  across a market's lifetime and across markets.
-- Rolling z-scoring adapts to each market's micro-structure regime (tick size,
-  liquidity) without looking ahead.
+1. The validation partial IC is not positive with a 95 % interval above 0.
+2. The test difference in mean return (candidate minus baseline, seeds averaged) has an
+   interval that includes 0 or lies below it.
+3. The candidate's cross-market Sharpe beats the baseline's in fewer than 4 of 5 seeds.
 
-## 3. Validation strategy
-
-1. **Unit / leakage tests** (`tests/test_logit_vwap_pressure.py`):
-   - *Truncation invariance*: feature at bar t computed on `history[:t+1]`
-     equals feature at bar t computed on the full history → future bars cannot
-     affect the past.
-   - *Future-shock test*: perturbing all bars after t leaves values ≤ t unchanged.
-   - *Shifted-target test*: correlation of the feature with a pure-noise
-     future target shifted forward is ~0 and the feature is unchanged when the
-     target column is appended.
-   - NaN-free, bounded, correct shape, zero-volume bars → 0.
-   - Env integration: `check_env` passes with the feature in `extra_features`;
-     `reset()`/`step()` produce `(lookback, N_WINDOW_FEATURES+1)` windows.
-2. **Chronological split** via existing `training.splits.chronological_split`
-   (markets sorted by `end_date`, last 20 % held out; no shuffling).
-3. **Bounded A/B training** via `scripts/train.py` (real SB3/PyTorch PPO):
-   baseline (no extra features) vs. `--extra-features logit_vwap_pressure`,
-   same seed, same timesteps. Compare eval mean reward, return and per-episode
-   Sharpe on the held-out (later) markets.
+Training runs whatever the outcome of rule 1. Parameters will not change after results.
