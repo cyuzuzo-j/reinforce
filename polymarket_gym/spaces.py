@@ -146,7 +146,7 @@ def pack_observation(
     position_frac = 1.0 if position_tokens > 0.0 else 0.0
     cash_frac = float(cash / cfg.initial_cash) if cfg.initial_cash > 0 else 0.0
     pv_norm = float(portfolio_value / cfg.initial_cash) if cfg.initial_cash > 0 else 0.0
-    if total_bars > 0:
+    if total_bars > 0 and not cfg.mask_clock:
         t_remaining = float(max(0, bars_remaining)) / float(total_bars)
     else:
         t_remaining = 0.0

@@ -64,6 +64,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--eval-freq", type=int, default=20_000)
     p.add_argument("--subproc", action="store_true", help="use SubprocVecEnv")
     p.add_argument("--extra-features", type=str, nargs="+", default=[])
+    p.add_argument(
+        "--mask-clock",
+        action="store_true",
+        help="zero time_to_resolution_frac, which leaks the time of the last trade",
+    )
     p.add_argument("-v", "--verbose", action="store_true")
     return p.parse_args(argv)
 
@@ -101,6 +106,7 @@ def main(argv: list[str] | None = None) -> int:
         invalid_action_penalty=args.invalid_action_penalty,
         seed=args.seed,
         extra_features=tuple(args.extra_features),
+        mask_clock=args.mask_clock,
     )
 
     loader = MarketLoader(markets_path, quant_path)

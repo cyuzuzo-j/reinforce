@@ -16,6 +16,9 @@ class EnvConfig:
     price_eps: float = 1e-6
     seed: int | None = None
     extra_features: tuple[str, ...] = ()
+    # Zero the `time_to_resolution_frac` scalar. It counts down to the last trade,
+    # which is unknown until the market has stopped trading (look-ahead).
+    mask_clock: bool = False
 
     @property
     def fee_rate(self) -> float:
