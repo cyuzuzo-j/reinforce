@@ -89,7 +89,8 @@ def build_bars(
 
     df = trades.loc[:, ["datetime", "price", "usd_amount", "token_amount"]].copy()
     df["datetime"] = pd.to_datetime(df["datetime"], utc=True)
-    df = df.sort_values("datetime").reset_index(drop=True)
+    # Stable: trades in the same second keep the caller's (on-chain) order.
+    df = df.sort_values("datetime", kind="stable").reset_index(drop=True)
     df["price"] = df["price"].astype(float).clip(price_eps, 1.0 - price_eps)
     df["usd_amount"] = df["usd_amount"].astype(float).abs()
     df["token_amount"] = df["token_amount"].astype(float).abs()
@@ -155,6 +156,7 @@ class MarketLoader:
         self.quant_path = Path(quant_path)
         self._con = duckdb.connect()
         self._markets = self._load_markets()
+        self._trade_spans: dict[str, tuple[pd.Timestamp, pd.Timestamp]] | None = None
 
     def _load_markets(self) -> pd.DataFrame:
         df = pd.read_parquet(self.markets_path)
@@ -201,13 +203,30 @@ class MarketLoader:
     def load_trades(self, market_id: str) -> pd.DataFrame:
         query = (
             "SELECT datetime, price, usd_amount, token_amount "
-            "FROM read_parquet(?) WHERE market_id = ? ORDER BY datetime"
+            "FROM read_parquet(?, file_row_number = true) WHERE market_id = ? "
+            "ORDER BY datetime, file_row_number"
         )
         df = self._con.execute(query, [str(self.quant_path), str(market_id)]).fetch_df()
         if df.empty:
             return df
         df["datetime"] = pd.to_datetime(df["datetime"], utc=True)
         return df
+
+    def trade_span(self, market_id: str) -> tuple[pd.Timestamp, pd.Timestamp]:
+        """(first, last) trade time, including any trades after ``end_date``."""
+        if self._trade_spans is None:
+            df = self._con.execute(
+                "SELECT market_id, min(datetime) AS a, max(datetime) AS b "
+                "FROM read_parquet(?) GROUP BY market_id",
+                [str(self.quant_path)],
+            ).fetch_df()
+            first = pd.to_datetime(df["a"], utc=True)
+            last = pd.to_datetime(df["b"], utc=True)
+            ids = df["market_id"].astype(str)
+            self._trade_spans = dict(zip(ids, zip(first, last, strict=True), strict=True))
+        if str(market_id) not in self._trade_spans:
+            raise KeyError(f"market_id {market_id!r} has no trades")
+        return self._trade_spans[str(market_id)]
 
     def load_meta(self, market_id: str) -> dict:
         row = self._markets.loc[self._markets["market_id"] == str(market_id)]
