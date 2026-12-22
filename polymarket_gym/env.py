@@ -49,7 +49,6 @@ class PolymarketDirectionalEnv(gym.Env):
         self._step_count: int = 0
         self._terminated: bool = False
         self._market_meta: Any = None
-        self._total_bars: int = 0
 
     # --- gymnasium API -------------------------------------------------
 
@@ -70,7 +69,6 @@ class PolymarketDirectionalEnv(gym.Env):
 
         meta = self.feed.reset(market_id=market_id, rng=self._rng)
         self._market_meta = meta
-        self._total_bars = meta.n_bars
         self._cash = float(self.cfg.initial_cash)
         self._position_tokens = 0.0
         self._pv_prev = float(self.cfg.initial_cash)
@@ -84,14 +82,14 @@ class PolymarketDirectionalEnv(gym.Env):
             position_tokens=self._position_tokens,
             cash=self._cash,
             portfolio_value=self._pv_prev,
-            bars_remaining=self._total_bars - len(history),
-            total_bars=self._total_bars,
+            scheduled_end=self._market_meta.end_date,
             cfg=self.cfg,
         )
+        # The outcome is deliberately absent. ``n_bars`` is also unknown live; it is
+        # here for evaluation loops and must never be fed to a policy.
         info = {
             "market_id": meta.market_id,
             "question": meta.question,
-            "yes_payoff": meta.yes_payoff,
             "n_bars": meta.n_bars,
         }
         return obs, info
@@ -129,14 +127,12 @@ class PolymarketDirectionalEnv(gym.Env):
         )
 
         history = self.feed.history()
-        bars_remaining = max(0, self._total_bars - len(history))
         obs = pack_observation(
             history,
             position_tokens=self._position_tokens,
             cash=self._cash,
             portfolio_value=pv_new,
-            bars_remaining=bars_remaining,
-            total_bars=self._total_bars,
+            scheduled_end=self._market_meta.end_date,
             cfg=self.cfg,
         )
         info = {
@@ -197,8 +193,7 @@ class PolymarketDirectionalEnv(gym.Env):
             position_tokens=self._position_tokens,
             cash=self._cash,
             portfolio_value=self._pv_prev,
-            bars_remaining=0,
-            total_bars=self._total_bars,
+            scheduled_end=self._market_meta.end_date,
             cfg=self.cfg,
         )
         info = {
