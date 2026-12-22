@@ -1,0 +1,2 @@
+attempt 1 of 3: TypeError, @register returns an instance so the class was not callable. Fix: register(ImpliedResolutionClock()) explicitly. RESOLVED
+note (not a feature bug, no attempt used): clock_gate bootstrap exceeded 115 s because it re-ranked rows per draw. Replaced with per-market moment matrices.

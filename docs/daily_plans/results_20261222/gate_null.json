@@ -1,0 +1,306 @@
+{
+  "train": {
+    "n_bars": 27830,
+    "n_markets": 120,
+    "clock->fwd_var": {
+      "raw": {
+        "ic": -0.229,
+        "ci95": [
+          -0.28,
+          -0.182
+        ]
+      },
+      "partial": {
+        "ic": 0.025,
+        "ci95": [
+          -0.011,
+          0.057
+        ]
+      },
+      "partial_strict": {
+        "ic": 0.038,
+        "ci95": [
+          0.003,
+          0.07
+        ]
+      }
+    },
+    "clock->bars_left": {
+      "raw": {
+        "ic": 0.339,
+        "ci95": [
+          0.263,
+          0.412
+        ]
+      },
+      "partial": {
+        "ic": 0.175,
+        "ci95": [
+          0.105,
+          0.236
+        ]
+      },
+      "partial_strict": {
+        "ic": 0.188,
+        "ci95": [
+          0.124,
+          0.248
+        ]
+      }
+    },
+    "clock->next_return": {
+      "raw": {
+        "ic": 0.01,
+        "ci95": [
+          -0.003,
+          0.023
+        ]
+      },
+      "partial": {
+        "ic": 0.023,
+        "ci95": [
+          0.009,
+          0.037
+        ]
+      },
+      "partial_strict": {
+        "ic": 0.023,
+        "ci95": [
+          0.01,
+          0.037
+        ]
+      }
+    },
+    "clock_naive->fwd_var": {
+      "raw": {
+        "ic": 0.097,
+        "ci95": [
+          0.027,
+          0.165
+        ]
+      },
+      "partial": {
+        "ic": 0.121,
+        "ci95": [
+          0.09,
+          0.149
+        ]
+      },
+      "partial_strict": {
+        "ic": 0.113,
+        "ci95": [
+          0.081,
+          0.143
+        ]
+      }
+    },
+    "clock_naive->bars_left": {
+      "raw": {
+        "ic": 0.546,
+        "ci95": [
+          0.489,
+          0.599
+        ]
+      },
+      "partial": {
+        "ic": 0.324,
+        "ci95": [
+          0.258,
+          0.392
+        ]
+      },
+      "partial_strict": {
+        "ic": 0.317,
+        "ci95": [
+          0.249,
+          0.386
+        ]
+      }
+    },
+    "clock_naive->next_return": {
+      "raw": {
+        "ic": 0.012,
+        "ci95": [
+          -0.003,
+          0.027
+        ]
+      },
+      "partial": {
+        "ic": 0.027,
+        "ci95": [
+          0.009,
+          0.045
+        ]
+      },
+      "partial_strict": {
+        "ic": 0.026,
+        "ci95": [
+          0.008,
+          0.045
+        ]
+      }
+    },
+    "rho_clock_vs": {
+      "uncertainty": 0.108,
+      "hl_range": -0.001,
+      "rv": -0.109,
+      "range_noise_ratio": 0.49,
+      "hl_range_mean32": -0.068,
+      "rv_mean32": -0.215,
+      "clock_naive": 0.79
+    },
+    "clip_rate": 0.0
+  },
+  "eval": {
+    "n_bars": 7223,
+    "n_markets": 30,
+    "clock->fwd_var": {
+      "raw": {
+        "ic": -0.277,
+        "ci95": [
+          -0.388,
+          -0.145
+        ]
+      },
+      "partial": {
+        "ic": -0.028,
+        "ci95": [
+          -0.087,
+          0.027
+        ]
+      },
+      "partial_strict": {
+        "ic": -0.009,
+        "ci95": [
+          -0.067,
+          0.045
+        ]
+      }
+    },
+    "clock->bars_left": {
+      "raw": {
+        "ic": 0.457,
+        "ci95": [
+          0.327,
+          0.588
+        ]
+      },
+      "partial": {
+        "ic": 0.231,
+        "ci95": [
+          0.111,
+          0.344
+        ]
+      },
+      "partial_strict": {
+        "ic": 0.243,
+        "ci95": [
+          0.127,
+          0.349
+        ]
+      }
+    },
+    "clock->next_return": {
+      "raw": {
+        "ic": -0.018,
+        "ci95": [
+          -0.046,
+          0.007
+        ]
+      },
+      "partial": {
+        "ic": -0.011,
+        "ci95": [
+          -0.041,
+          0.02
+        ]
+      },
+      "partial_strict": {
+        "ic": -0.014,
+        "ci95": [
+          -0.046,
+          0.015
+        ]
+      }
+    },
+    "clock_naive->fwd_var": {
+      "raw": {
+        "ic": 0.032,
+        "ci95": [
+          -0.142,
+          0.198
+        ]
+      },
+      "partial": {
+        "ic": 0.101,
+        "ci95": [
+          0.049,
+          0.146
+        ]
+      },
+      "partial_strict": {
+        "ic": 0.095,
+        "ci95": [
+          0.048,
+          0.145
+        ]
+      }
+    },
+    "clock_naive->bars_left": {
+      "raw": {
+        "ic": 0.61,
+        "ci95": [
+          0.499,
+          0.709
+        ]
+      },
+      "partial": {
+        "ic": 0.336,
+        "ci95": [
+          0.193,
+          0.48
+        ]
+      },
+      "partial_strict": {
+        "ic": 0.344,
+        "ci95": [
+          0.203,
+          0.484
+        ]
+      }
+    },
+    "clock_naive->next_return": {
+      "raw": {
+        "ic": -0.015,
+        "ci95": [
+          -0.041,
+          0.007
+        ]
+      },
+      "partial": {
+        "ic": -0.021,
+        "ci95": [
+          -0.055,
+          0.01
+        ]
+      },
+      "partial_strict": {
+        "ic": -0.023,
+        "ci95": [
+          -0.057,
+          0.009
+        ]
+      }
+    },
+    "rho_clock_vs": {
+      "uncertainty": 0.138,
+      "hl_range": 0.002,
+      "rv": 0.005,
+      "range_noise_ratio": 0.542,
+      "hl_range_mean32": -0.09,
+      "rv_mean32": -0.085,
+      "clock_naive": 0.808
+    },
+    "clip_rate": 0.0
+  }
+}
