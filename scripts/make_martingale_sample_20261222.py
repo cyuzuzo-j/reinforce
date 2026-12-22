@@ -2,9 +2,14 @@
 
 A latent Brownian motion z runs on a clock that ends at 1; the outcome is
 sign(z_1) and the fair price is Phi(z_s / sqrt(1 - s)). Trading stops at
-s = 0.97 and the outcome is drawn from the last fair price, so no policy has a
-positive expected gross return. Trading intensity varies by market (persistent
-log-volatility), and prints carry independent noise that mimics bid-ask bounce.
+s = 0.97 and the outcome is drawn from the last fair price. Trading intensity
+varies by market (persistent log-volatility), and prints carry independent noise
+that mimics bid-ask bounce.
+
+KNOWN LIMIT: the *fair* price is a martingale, but the *printed* price is not a
+fair game below about 0.05. The noise is additive, so a buyer who spends a fixed
+amount of cash gains from E[1/print] > 1/fair: about +62 % per buy at p = 0.01.
+Use this data for offline diagnostics, not as a zero-edge RL environment.
 
     python scripts/make_martingale_sample_20261222.py --out data_synth/null
 """

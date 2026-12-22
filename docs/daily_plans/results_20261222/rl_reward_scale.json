@@ -1,0 +1,61 @@
+{
+  "n_eval_markets": 30,
+  "runs": {
+    "buy_and_hold": {
+      "ret": -0.3211,
+      "sharpe": -0.4127,
+      "fills": 1.0,
+      "exposure": 0.9953
+    },
+    "cash1000_s0": {
+      "ret": 0.0,
+      "sharpe": 0.0,
+      "fills": 0.0,
+      "exposure": 0.0
+    },
+    "cash1000_s1": {
+      "ret": 0.0279,
+      "sharpe": 0.4859,
+      "fills": 1.7333,
+      "exposure": 0.1829
+    },
+    "cash1000_s2": {
+      "ret": 0.0,
+      "sharpe": 0.0,
+      "fills": 0.0,
+      "exposure": 0.0
+    },
+    "base_s0": {
+      "ret": 0.0923,
+      "sharpe": 0.5193,
+      "fills": 2.1,
+      "exposure": 0.3881
+    },
+    "base_s1": {
+      "ret": 0.0,
+      "sharpe": 0.0,
+      "fills": 0.0,
+      "exposure": 0.0
+    },
+    "base_s2": {
+      "ret": 0.0612,
+      "sharpe": 0.3913,
+      "fills": 10.3333,
+      "exposure": 0.3694
+    }
+  },
+  "cash1000_minus_base_ret": {
+    "mean": -0.0419,
+    "ci95": [
+      -0.1107,
+      0.0224
+    ]
+  },
+  "cash1000_minus_base_sharpe": {
+    "mean": -0.1416,
+    "ci95": [
+      -0.3714,
+      0.0711
+    ]
+  }
+}

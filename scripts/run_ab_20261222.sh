@@ -13,3 +13,13 @@ one() {
 }
 export -f one
 printf '%s\n' {trend,null}:{base,treat}:{0,1,2} | xargs -P 3 -I{} bash -c 'one {}'
+
+# Reward-scale control: the same baseline at the default --initial-cash 1000.
+cash1000() {
+  out="runs/20261222_trend_cash1000_s$1"
+  python scripts/train.py --data-dir data_synth/trend --total-timesteps 50000 \
+    --n-envs 2 --n-steps 1024 --initial-cash 1000 --seed "$1" --eval-freq 10000 \
+    --viz-every-n-episodes 100000 --out-dir "$out" >"$out.log" 2>&1
+}
+export -f cash1000
+printf '%s\n' 0 1 2 | xargs -P 3 -I{} bash -c 'cash1000 {}'

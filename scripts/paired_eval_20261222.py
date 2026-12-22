@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -51,10 +52,18 @@ def rollout(model, env: PolymarketDirectionalEnv, market_id: str) -> dict:
             "exposure": held / len(steps)}
 
 
-def evaluate(model, extra: tuple[str, ...], loader: MarketLoader, ids: list[str]) -> pd.DataFrame:
+def evaluate(job: tuple[str, str | None, tuple[str, ...]]) -> pd.DataFrame:
+    """Score one run (or buy-and-hold when the model path is None) on the hold-out."""
+    data, path, extra = job
+    model = BuyAndHold() if path is None else PPO.load(path, device="cpu")
     cfg = EnvConfig(initial_cash=1.0, extra_features=extra)
+    root = Path("data_synth") / data
+    loader = MarketLoader(root / "markets.parquet", root / "quant_sample.parquet")
+    ids = chronological_split(loader, cfg, 0.2)[1]
     env = PolymarketDirectionalEnv(cfg, HistoricalFeed(loader, cfg), SimulatedVenue())
-    return pd.DataFrame([rollout(model, env, mid) for mid in ids], index=ids)
+    out = pd.DataFrame([rollout(model, env, mid) for mid in ids], index=ids)
+    env.close()
+    return out
 
 
 def paired(treat: np.ndarray, base: np.ndarray) -> dict:
@@ -70,22 +79,23 @@ def main() -> int:
     p.add_argument("--data", required=True)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
+    p.add_argument("--arms", nargs=2, default=["treat", "base"], help="new arm, reference arm")
+    p.add_argument("--workers", type=int, default=4)
     a = p.parse_args()
-    root = Path("data_synth") / a.data
-    loader = MarketLoader(root / "markets.parquet", root / "quant_sample.parquet")
-    ids = chronological_split(loader, EnvConfig(), 0.2)[1]
-    runs = {"buy_and_hold": evaluate(BuyAndHold(), (), loader, ids)}
-    for arm, extra in (("base", ()), ("treat", (FEATURE,))):
+    jobs: dict = {"buy_and_hold": (a.data, None, ())}
+    for arm in a.arms:
+        extra = (FEATURE,) if arm == "treat" else ()
         for s in a.seeds:
             path = f"runs/20261222_{a.data}_{arm}_s{s}/final_model.zip"
-            runs[f"{arm}_s{s}"] = evaluate(PPO.load(path, device="cpu"), extra, loader, ids)
-    loader.close()
-    res: dict = {"n_eval_markets": len(ids)}
+            jobs[f"{arm}_s{s}"] = (a.data, path, extra)
+    with ProcessPoolExecutor(a.workers) as pool:
+        runs = dict(zip(jobs, pool.map(evaluate, jobs.values()), strict=True))
+    res: dict = {"n_eval_markets": len(runs["buy_and_hold"])}
     res["runs"] = {k: {c: round(float(v[c].mean()), 4) for c in v} for k, v in runs.items()}
+    new, ref = a.arms
     for col in ("ret", "sharpe"):
-        arms = {arm: np.mean([runs[f"{arm}_s{s}"][col] for s in a.seeds], axis=0)
-                for arm in ("base", "treat")}
-        res[f"treat_minus_base_{col}"] = paired(arms["treat"], arms["base"])
+        arms = {arm: np.mean([runs[f"{arm}_s{s}"][col] for s in a.seeds], axis=0) for arm in a.arms}
+        res[f"{new}_minus_{ref}_{col}"] = paired(arms[new], arms[ref])
     a.out.write_text(json.dumps(res, indent=2) + "\n")
     print(json.dumps(res, indent=2))
     return 0
