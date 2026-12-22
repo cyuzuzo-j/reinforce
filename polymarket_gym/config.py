@@ -7,7 +7,9 @@ from dataclasses import dataclass
 class EnvConfig:
     bar_size: str = "1h"
     lookback: int = 32
-    min_bars_per_episode: int = 64
+    # lookback + 1: the episode starts at bar ``lookback``, so asking for more would
+    # select markets on how long they survive after that, which is unknown live.
+    min_bars_per_episode: int = 33
     initial_cash: float = 1_000.0
     fee_bps: float = 10.0
     max_episode_steps: int | None = None
