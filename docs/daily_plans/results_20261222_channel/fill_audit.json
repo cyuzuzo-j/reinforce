@@ -1,0 +1,78 @@
+{
+  "mean_ret_by_seed": {
+    "default_base": [
+      -0.01,
+      0.0,
+      2.2877,
+      0.0,
+      0.7028
+    ],
+    "default_cand": [
+      5.0251,
+      0.8168,
+      0.4579,
+      0.9812,
+      0.3408
+    ],
+    "strict_base": [
+      -0.01,
+      0.0,
+      -0.5348,
+      0.0,
+      -0.2727
+    ],
+    "strict_cand": [
+      -0.226,
+      -0.2989,
+      -0.0824,
+      -0.2425,
+      0.094
+    ]
+  },
+  "default_cand_minus_base": [
+    0.9283,
+    [
+      -0.1067,
+      2.6803
+    ]
+  ],
+  "default_base_trades": {
+    "n": 4261,
+    "total_pnl": 298.05,
+    "pnl_entry_below_5c": 283.91,
+    "pnl_stale_entry": 147.66,
+    "stale_entry_share": 0.571,
+    "median_entry": 0.03
+  },
+  "default_cand_trades": {
+    "n": 1986,
+    "total_pnl": 762.18,
+    "pnl_entry_below_5c": 730.88,
+    "pnl_stale_entry": 575.11,
+    "stale_entry_share": 0.554,
+    "median_entry": 0.033
+  },
+  "strict_cand_minus_base": [
+    0.0124,
+    [
+      -0.1655,
+      0.2079
+    ]
+  ],
+  "strict_base_trades": {
+    "n": 2587,
+    "total_pnl": -81.76,
+    "pnl_entry_below_5c": -35.52,
+    "pnl_stale_entry": 0.0,
+    "stale_entry_share": 0.0,
+    "median_entry": 0.04
+  },
+  "strict_cand_trades": {
+    "n": 1489,
+    "total_pnl": -75.58,
+    "pnl_entry_below_5c": -39.69,
+    "pnl_stale_entry": 0.0,
+    "stale_entry_share": 0.0,
+    "median_entry": 0.038
+  }
+}

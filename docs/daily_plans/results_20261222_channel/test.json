@@ -1,0 +1,376 @@
+{
+  "split": "test",
+  "n_markets": 200,
+  "fee_10bps": {
+    "runs": {
+      "base_s0": {
+        "mean_ret": 0.2076,
+        "mean_ret_ci95": [
+          0.0055,
+          0.5482
+        ],
+        "median_ret": 0.0,
+        "sd_ret": 2.1808,
+        "sharpe_markets": 0.0952,
+        "sharpe_daily_ann": 2.426,
+        "fills": 0.08,
+        "exposure": 0.001,
+        "top_market_share_of_gain": 0.704
+      },
+      "base_s1": {
+        "mean_ret": 0.0,
+        "mean_ret_ci95": [
+          0.0,
+          0.0
+        ],
+        "median_ret": 0.0,
+        "sd_ret": 0.0,
+        "sharpe_markets": 0.0,
+        "sharpe_daily_ann": 0.0,
+        "fills": 0.0,
+        "exposure": 0.0,
+        "top_market_share_of_gain": 0.0
+      },
+      "base_s2": {
+        "mean_ret": 1.2239,
+        "mean_ret_ci95": [
+          0.5519,
+          2.1279
+        ],
+        "median_ret": 0.0,
+        "sd_ret": 5.8106,
+        "sharpe_markets": 0.2106,
+        "sharpe_daily_ann": 5.594,
+        "fills": 36.17,
+        "exposure": 0.142,
+        "top_market_share_of_gain": 0.224
+      },
+      "base_s3": {
+        "mean_ret": 0.0,
+        "mean_ret_ci95": [
+          0.0,
+          0.0
+        ],
+        "median_ret": 0.0,
+        "sd_ret": 0.0,
+        "sharpe_markets": 0.0,
+        "sharpe_daily_ann": 0.0,
+        "fills": 0.0,
+        "exposure": 0.0,
+        "top_market_share_of_gain": 0.0
+      },
+      "base_s4": {
+        "mean_ret": 0.3643,
+        "mean_ret_ci95": [
+          0.1203,
+          0.659
+        ],
+        "median_ret": 0.0388,
+        "sd_ret": 1.8937,
+        "sharpe_markets": 0.1924,
+        "sharpe_daily_ann": 4.528,
+        "fills": 29.52,
+        "exposure": 0.345,
+        "top_market_share_of_gain": 0.11
+      },
+      "cand_s0": {
+        "mean_ret": 0.7584,
+        "mean_ret_ci95": [
+          0.0912,
+          1.619
+        ],
+        "median_ret": -1.0,
+        "sd_ret": 5.5728,
+        "sharpe_markets": 0.1361,
+        "sharpe_daily_ann": 3.386,
+        "fills": 0.75,
+        "exposure": 0.464,
+        "top_market_share_of_gain": 0.229
+      },
+      "cand_s1": {
+        "mean_ret": 1.6922,
+        "mean_ret_ci95": [
+          -0.0252,
+          4.1933
+        ],
+        "median_ret": -1.0,
+        "sd_ret": 15.7354,
+        "sharpe_markets": 0.1075,
+        "sharpe_daily_ann": 2.776,
+        "fills": 15.36,
+        "exposure": 0.781,
+        "top_market_share_of_gain": 0.414
+      },
+      "cand_s2": {
+        "mean_ret": 1.4364,
+        "mean_ret_ci95": [
+          0.1698,
+          3.8183
+        ],
+        "median_ret": 0.2435,
+        "sd_ret": 15.6614,
+        "sharpe_markets": 0.0917,
+        "sharpe_daily_ann": 2.481,
+        "fills": 7.04,
+        "exposure": 0.415,
+        "top_market_share_of_gain": 0.629
+      },
+      "cand_s3": {
+        "mean_ret": 1.0224,
+        "mean_ret_ci95": [
+          0.4596,
+          1.7572
+        ],
+        "median_ret": 0.0,
+        "sd_ret": 4.8298,
+        "sharpe_markets": 0.2117,
+        "sharpe_daily_ann": 5.106,
+        "fills": 8.18,
+        "exposure": 0.109,
+        "top_market_share_of_gain": 0.22
+      },
+      "cand_s4": {
+        "mean_ret": 0.7309,
+        "mean_ret_ci95": [
+          0.164,
+          1.5164
+        ],
+        "median_ret": -0.6852,
+        "sd_ret": 5.0193,
+        "sharpe_markets": 0.1456,
+        "sharpe_daily_ann": 3.598,
+        "fills": 2.62,
+        "exposure": 0.489,
+        "top_market_share_of_gain": 0.247
+      },
+      "hold_s0": {
+        "mean_ret": 0.1688,
+        "mean_ret_ci95": [
+          -0.2501,
+          0.6944
+        ],
+        "median_ret": -1.0,
+        "sd_ret": 3.3726,
+        "sharpe_markets": 0.0501,
+        "sharpe_daily_ann": 0.626,
+        "fills": 1.0,
+        "exposure": 0.997,
+        "top_market_share_of_gain": 0.179
+      }
+    },
+    "cand_minus_base_mean_ret": [
+      0.7689,
+      [
+        0.0843,
+        1.634
+      ]
+    ],
+    "cand_minus_base_sharpe_markets": [
+      0.0389,
+      [
+        -0.0051,
+        0.1025
+      ]
+    ],
+    "sharpe_gap_by_seed": [
+      0.0409,
+      0.1075,
+      -0.1189,
+      0.2117,
+      -0.0468
+    ],
+    "cand_minus_base_sharpe_daily_ann": [
+      0.96,
+      [
+        -0.0439,
+        1.8408
+      ]
+    ]
+  },
+  "fee_100bps": {
+    "runs": {
+      "base_s0": {
+        "mean_ret": 0.1959,
+        "mean_ret_ci95": [
+          -0.0001,
+          0.5284
+        ],
+        "median_ret": 0.0,
+        "sd_ret": 2.1363,
+        "sharpe_markets": 0.0917,
+        "sharpe_daily_ann": 2.315,
+        "fills": 0.08,
+        "exposure": 0.001,
+        "top_market_share_of_gain": 0.731
+      },
+      "base_s1": {
+        "mean_ret": 0.0,
+        "mean_ret_ci95": [
+          0.0,
+          0.0
+        ],
+        "median_ret": 0.0,
+        "sd_ret": 0.0,
+        "sharpe_markets": 0.0,
+        "sharpe_daily_ann": 0.0,
+        "fills": 0.0,
+        "exposure": 0.0,
+        "top_market_share_of_gain": 0.0
+      },
+      "base_s2": {
+        "mean_ret": 0.9705,
+        "mean_ret_ci95": [
+          0.3186,
+          1.8292
+        ],
+        "median_ret": 0.0,
+        "sd_ret": 5.5899,
+        "sharpe_markets": 0.1736,
+        "sharpe_daily_ann": 4.6,
+        "fills": 41.15,
+        "exposure": 0.195,
+        "top_market_share_of_gain": 0.237
+      },
+      "base_s3": {
+        "mean_ret": 0.0,
+        "mean_ret_ci95": [
+          0.0,
+          0.0
+        ],
+        "median_ret": 0.0,
+        "sd_ret": 0.0,
+        "sharpe_markets": 0.0,
+        "sharpe_daily_ann": 0.0,
+        "fills": 0.0,
+        "exposure": 0.0,
+        "top_market_share_of_gain": 0.0
+      },
+      "base_s4": {
+        "mean_ret": 0.2441,
+        "mean_ret_ci95": [
+          0.0026,
+          0.5344
+        ],
+        "median_ret": -0.1584,
+        "sd_ret": 1.9315,
+        "sharpe_markets": 0.1264,
+        "sharpe_daily_ann": 2.989,
+        "fills": 32.24,
+        "exposure": 0.396,
+        "top_market_share_of_gain": 0.114
+      },
+      "cand_s0": {
+        "mean_ret": 0.682,
+        "mean_ret_ci95": [
+          0.0287,
+          1.5297
+        ],
+        "median_ret": -1.0,
+        "sd_ret": 5.442,
+        "sharpe_markets": 0.1253,
+        "sharpe_daily_ann": 3.089,
+        "fills": 0.74,
+        "exposure": 0.466,
+        "top_market_share_of_gain": 0.238
+      },
+      "cand_s1": {
+        "mean_ret": 1.0203,
+        "mean_ret_ci95": [
+          -0.2478,
+          2.9525
+        ],
+        "median_ret": -1.0,
+        "sd_ret": 12.4197,
+        "sharpe_markets": 0.0822,
+        "sharpe_daily_ann": 2.089,
+        "fills": 14.9,
+        "exposure": 0.785,
+        "top_market_share_of_gain": 0.473
+      },
+      "cand_s2": {
+        "mean_ret": 0.3081,
+        "mean_ret_ci95": [
+          0.1011,
+          0.5534
+        ],
+        "median_ret": 0.184,
+        "sd_ret": 1.5911,
+        "sharpe_markets": 0.1937,
+        "sharpe_daily_ann": 5.032,
+        "fills": 7.34,
+        "exposure": 0.44,
+        "top_market_share_of_gain": 0.107
+      },
+      "cand_s3": {
+        "mean_ret": 1.006,
+        "mean_ret_ci95": [
+          0.3877,
+          1.8096
+        ],
+        "median_ret": 0.0,
+        "sd_ret": 5.218,
+        "sharpe_markets": 0.1928,
+        "sharpe_daily_ann": 4.84,
+        "fills": 8.66,
+        "exposure": 0.131,
+        "top_market_share_of_gain": 0.209
+      },
+      "cand_s4": {
+        "mean_ret": 0.6895,
+        "mean_ret_ci95": [
+          0.1319,
+          1.4648
+        ],
+        "median_ret": -1.0,
+        "sd_ret": 4.9444,
+        "sharpe_markets": 0.1395,
+        "sharpe_daily_ann": 3.428,
+        "fills": 2.6,
+        "exposure": 0.491,
+        "top_market_share_of_gain": 0.247
+      },
+      "hold_s0": {
+        "mean_ret": 0.1584,
+        "mean_ret_ci95": [
+          -0.2567,
+          0.6793
+        ],
+        "median_ret": -1.0,
+        "sd_ret": 3.3426,
+        "sharpe_markets": 0.0474,
+        "sharpe_daily_ann": 0.593,
+        "fills": 1.0,
+        "exposure": 0.997,
+        "top_market_share_of_gain": 0.179
+      }
+    },
+    "cand_minus_base_mean_ret": [
+      0.4591,
+      [
+        0.0033,
+        1.0101
+      ]
+    ],
+    "cand_minus_base_sharpe_markets": [
+      0.0683,
+      [
+        0.0032,
+        0.1204
+      ]
+    ],
+    "sharpe_gap_by_seed": [
+      0.0336,
+      0.0822,
+      0.0201,
+      0.1928,
+      0.0131
+    ],
+    "cand_minus_base_sharpe_daily_ann": [
+      1.715,
+      [
+        0.0997,
+        2.1077
+      ]
+    ]
+  }
+}
