@@ -21,8 +21,13 @@ from polymarket_gym.training.callbacks import (
 
 
 class _StubLoader:
-    def __init__(self, ids_with_dates: list[tuple[str, str]]) -> None:
+    """Markets as (id, end_date); each trades for ``days`` up to its end date."""
+
+    def __init__(
+        self, ids_with_dates: list[tuple[str, str]], days: int = 20, overrun: int = 0
+    ) -> None:
         self._ids = [mid for mid, _ in ids_with_dates]
+        self._days, self._overrun = days, overrun
         self._meta = {
             mid: {
                 "market_id": mid,
@@ -38,6 +43,10 @@ class _StubLoader:
 
     def load_meta(self, market_id):
         return self._meta[market_id]
+
+    def trade_span(self, market_id):
+        end = self._meta[market_id]["end_date"]
+        return end - pd.Timedelta(days=self._days), end + pd.Timedelta(days=self._overrun)
 
 
 def test_chronological_split_partitions_by_end_date():
@@ -56,6 +65,30 @@ def test_chronological_split_partitions_by_end_date():
     train_ids, eval_ids = chronological_split(loader, cfg, eval_frac=0.4)
     assert train_ids == ["a", "b", "c"]
     assert eval_ids == ["d", "e"]
+
+
+_FIVE = [(m, f"2024-0{i}-01") for i, m in enumerate("abcde", start=1)]
+
+
+def test_chronological_split_purges_overlapping_train_markets():
+    """No training market may still be live once the eval period starts."""
+    from polymarket_gym.training.splits import chronological_split
+
+    loader = _StubLoader(_FIVE, days=45)
+    train_ids, eval_ids = chronological_split(loader, EnvConfig(), eval_frac=0.4)
+    assert eval_ids == ["d", "e"]
+    assert train_ids == ["a", "b"]  # "c" ends after "d" has started trading
+    first_eval = min(loader.trade_span(m)[0] for m in eval_ids)
+    assert all(loader.load_meta(m)["end_date"] <= first_eval for m in train_ids)
+
+
+def test_chronological_split_counts_trading_after_the_scheduled_end():
+    """The payoff is not known at end_date if the market is still trading."""
+    from polymarket_gym.training.splits import chronological_split
+
+    loader = _StubLoader(_FIVE, days=20, overrun=15)
+    train_ids, _ = chronological_split(loader, EnvConfig(), eval_frac=0.4)
+    assert train_ids == ["a", "b"]
 
 
 def test_chronological_split_rejects_empty_train():

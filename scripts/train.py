@@ -49,7 +49,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--bar-size", type=str, default="1h")
     p.add_argument("--lookback", type=int, default=32)
-    p.add_argument("--min-bars-per-episode", type=int, default=64)
+    p.add_argument("--min-bars-per-episode", type=int, default=33, help="keep at lookback + 1")
     p.add_argument("--initial-cash", type=float, default=1_000.0)
     p.add_argument("--fee-bps", type=float, default=10.0)
     p.add_argument("--invalid-action-penalty", type=float, default=0.0)
