@@ -1,5 +1,10 @@
 # Evaluation: 2026-12-22, `implied_resolution_clock`
 
+> **Update, same day:** real data is now available and the leak in section 3.1 is fixed.
+> On real held-out markets the feature **passes** the offline gate it failed below on
+> synthetic data. It has not been tested in RL there, so it stays opt-in.
+> See `docs/evaluations/leak_fix_20261222/README.md`.
+
 **Reviewer verdict: DO NOT MERGE into the default observation set.** The feature is
 causal and tested, but it failed the offline gate fixed in the plan, and the RL A/B
 shows no significant gain. All data is synthetic, because `huggingface.co` is still blocked (403).
