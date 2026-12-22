@@ -132,24 +132,36 @@ def _extra_features_block(history: list[Bar], cfg: EnvConfig) -> np.ndarray:
     return enriched.loc[:, cols].to_numpy(dtype=np.float32, copy=True)
 
 
+def scheduled_time_remaining(
+    history: list[Bar], scheduled_end: pd.Timestamp, cfg: EnvConfig
+) -> float:
+    """Share of the scheduled life still ahead, using only what is known live.
+
+    The market's *scheduled* end is public from the start. The number of bars
+    that will eventually trade is not: many markets resolve days early, so
+    counting down to the last trade would reveal the resolution time.
+    """
+    now = history[-1].ts + pd.Timedelta(cfg.bar_size)  # the last bar has closed
+    total = (scheduled_end - history[0].ts).total_seconds()
+    if total <= 0.0:
+        return 0.0
+    return float(np.clip((scheduled_end - now).total_seconds() / total, 0.0, 1.0))
+
+
 def pack_observation(
     history: list[Bar],
     *,
     position_tokens: float,
     cash: float,
     portfolio_value: float,
-    bars_remaining: int,
-    total_bars: int,
+    scheduled_end: pd.Timestamp,
     cfg: EnvConfig,
 ) -> dict:
     window = _window_from_history(history, cfg)
     position_frac = 1.0 if position_tokens > 0.0 else 0.0
     cash_frac = float(cash / cfg.initial_cash) if cfg.initial_cash > 0 else 0.0
     pv_norm = float(portfolio_value / cfg.initial_cash) if cfg.initial_cash > 0 else 0.0
-    if total_bars > 0:
-        t_remaining = float(max(0, bars_remaining)) / float(total_bars)
-    else:
-        t_remaining = 0.0
+    t_remaining = scheduled_time_remaining(history, scheduled_end, cfg)
     scalars = np.array(
         [position_frac, cash_frac, pv_norm, t_remaining], dtype=np.float32
     )
