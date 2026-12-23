@@ -1,4 +1,4 @@
-# Plan, 2026-12-23: `logit_path_consistency`
+# Plan, 2026-12-23: `path_consistency`
 
 The plan this file replaces is kept as `plan_20261220.md`.
 
@@ -14,16 +14,19 @@ No feature has measured whether a move came from many small steps or a few jumps
 
 All terms are 1h bars of one market. Row t uses closes at bars t-168 ... t only.
 
-    l_t   = logit(clip(close_t, 0.005, 0.995))
-    d_t   = l_t - l_{t-1}                         (first bar: 0)
-    up_t  = count(d > 0) over bars t-167 .. t
-    dn_t  = count(d < 0) over bars t-167 .. t
+    p_t   = clip(close_t, 0.005, 0.995)
+    d_t   = p_t - p_{t-1}                         (first bar: no step)
+    up_t  = count(d >  0.0005) over bars t-167 .. t
+    dn_t  = count(d < -0.0005) over bars t-167 .. t
     out_t = (up_t - dn_t) / (up_t + dn_t + 10)    in (-1, 1)
 
 - Size is ignored on purpose. One 30-cent jump counts as one step, so a jump and a
   grind of equal size give very different values.
 - The 10 is a fixed prior that pulls short or idle histories towards 0. It makes 0
   correct for warm-up: there is no evidence of direction yet.
+- 0.0005 is half the finest tick, so rounding in the data is not counted as a step.
+  (Edited before any result: the first draft used log-odds, but the sign of a change
+  is the same in either space.)
 - Bid-ask bounce alternates in sign, so it mostly cancels.
 - The network sees 32 bars and this summarises 168, so it is new information.
 
@@ -64,7 +67,7 @@ Check on the fills: a random policy must lose money on validation under these se
 
 **Training.** `scripts/train.py`, seeds 0 to 4, 120,000 steps, 4 envs, `--n-steps 1024`,
 `--initial-cash 1`, fee 10 bps plus the spread. Arms differ only by
-`--extra-features logit_path_consistency`. The final model is scored.
+`--extra-features path_consistency`. The final model is scored.
 
 **Metrics**
 - Validation: rank IC with `close_{t+24} - open_{t+1}`. The partial IC controls for
