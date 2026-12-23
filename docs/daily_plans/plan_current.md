@@ -1,75 +1,87 @@
-# Daily Feature Plan — 2026-12-20: `logit_vwap_pressure`
+# Plan, 2026-12-23: `logit_path_consistency`
 
-## 0. Historical context (what is NOT being repeated)
+The plan this file replaces is kept as `plan_20261220.md`.
 
-| Registered feature | Space | Inputs | Hyper-params |
+## 0. What has been tried
+
+Over 30 features are registered: momentum, velocity, efficiency ratio (16 bars), VWAP
+gaps, signed flow (12 bars, volume-weighted), Chaikin flow, Amihud, volume surprise and
+range/close variance. Unmerged branches add a variance-implied clock and a 7-day
+channel position. No evaluation recommended merging one. Only the last two saw real data.
+No feature has measured whether a move came from many small steps or a few jumps.
+
+## 1. Formula
+
+All terms are 1h bars of one market. Row t uses closes at bars t-168 ... t only.
+
+    l_t   = logit(clip(close_t, 0.005, 0.995))
+    d_t   = l_t - l_{t-1}                         (first bar: 0)
+    up_t  = count(d > 0) over bars t-167 .. t
+    dn_t  = count(d < 0) over bars t-167 .. t
+    out_t = (up_t - dn_t) / (up_t + dn_t + 10)    in (-1, 1)
+
+- Size is ignored on purpose. One 30-cent jump counts as one step, so a jump and a
+  grind of equal size give very different values.
+- The 10 is a fixed prior that pulls short or idle histories towards 0. It makes 0
+  correct for warm-up: there is no evidence of direction yet.
+- Bid-ask bounce alternates in sign, so it mostly cancels.
+- The network sees 32 bars and this summarises 168, so it is new information.
+
+## 2. Expected edge
+
+Da, Gurun and Warachka (2014, "Frog in the Pan"): investors notice jumps but under-react to
+information that arrives in small pieces. Hypothesis: **positive** drift after a
+consistent path, at a given size of past move. The other side is resting limit orders
+left at old levels and holders who see no headline to act on. It could persist because
+each step is about the size of the spread, too small to be worth trading alone.
+Rival explanation: markets heading to NO tick down steadily as time runs out. If that
+decay is priced, the feature predicts nothing.
+
+## 3. Validation
+
+**Data.** Real trades, SII-WANGZJ/Polymarket_data release 2026-12-14, through
+`scripts/build_sample.py`: random resolved markets, scheduled life 7 to 45 days,
+activity checked only in the first 32 hours.
+
+| Split | Created from | Scheduled end by | Markets (at most) |
 |---|---|---|---|
-| `sma_close` | linear price | close | window=10 |
-| `log_return_momentum` | log price | close | lookback=5 |
-| `rsi` | linear Δprice | close | window=14 |
-| `macd` | linear price | close | 12/26/9 EWM |
-| `bollinger_bands` | linear price | close | 20, 2σ |
-| `atr` | linear price | high/low/close | 14 |
+| Dev: train + validation | 2024-06-01 | 2025-09-30 | 500 |
+| Test, scored once | 2025-10-08 | 2026-03-31 | 300 |
 
-Every existing feature is a transform of the *price path only*. None uses the
-`volume_usd / volume_tokens` cross-ratio, and none works in **logit
-(probability-odds) space**, which is the natural geometry of a bounded
-binary-outcome price. Today's feature is a cross-feature ratio in a new space.
+`chronological_split` with `--eval-frac 0.2` separates train from validation and purges
+markets that overlap in time. Dev and test are at least 7 days apart, which is the feature
+window. The 2025-06 to 2025-09 period was the test period of the previous run, so here it
+is development data. No experiment has used the new test period.
 
-Side observation: `macd`, `bollinger_bands` and `atr` write columns whose names
-differ from their registry `name`, so `spaces._extra_features_block` rejects
-them. They are unusable through `--extra-features` today. Not fixed here (out of
-scope, flagged in EVALUATION_README).
+**Two changes outside the feature, applied to both arms**
+1. The leak fix from `claude/sweet-lamport-3cd518` (clock, split, sampling), cherry-picked.
+   The leakage rules cannot be met without it.
+2. New opt-in execution settings, off by default: no fill in bars without a trade, and
+   a spread of one tick (0.01) paid on each side. The previous run traced about 95 % of
+   simulated profit to fills nobody could get.
 
-## 1. Mathematical definition
+Check on the fills: a random policy must lose money on validation under these settings.
 
-Per bar *t*, with ε = 1e-4:
+**Training.** `scripts/train.py`, seeds 0 to 4, 120,000 steps, 4 envs, `--n-steps 1024`,
+`--initial-cash 1`, fee 10 bps plus the spread. Arms differ only by
+`--extra-features logit_path_consistency`. The final model is scored.
 
-1. Bar VWAP (YES-token units):
-   `vwap_t = volume_usd_t / volume_tokens_t` if `volume_tokens_t > 0`, else NaN.
-2. Clip into the open simplex: `p ↦ clip(p, ε, 1-ε)` for both `vwap_t` and `close_t`.
-3. Logit gap ("pressure"):
-   `d_t = logit(close_t) - logit(vwap_t)`, `logit(p) = ln(p / (1-p))`.
-4. Imputation (explicit): empty bars have no VWAP → `d_t = NaN` → **set to 0**
-   (no trades ⇒ no intrabar pressure; deliberately *not* forward-filled because
-   carrying stale pressure into idle bars would fabricate signal).
-5. Causal rolling standardisation (window W = 48, min_periods = 8):
-   `z_t = (d_t - mean(d_{t-W+1..t})) / std(d_{t-W+1..t})`
-   — only past and present bars; no global `.mean()`/`.std()`.
-6. Post-processing: std < 1e-9 or warm-up NaN → forward-fill then 0-fill;
-   finally clip to [-5, 5] and cast to float32.
+**Metrics**
+- Validation: rank IC with `close_{t+24} - open_{t+1}`. The partial IC controls for
+  price, 1/8/32/168-bar logit returns and the 32-bar version of the feature.
+- Test, once: mean return per market, Sharpe across markets, annualised Sharpe of the
+  equal-weight daily portfolio. Intervals are 95 % and resample whole events, since
+  markets of one event move together.
 
-Output column: `logit_vwap_pressure` (name == registry name, so the env accepts it).
+**Power.** Per-market returns have a spread near 100 %, so 300 markets will miss an
+edge below roughly 10 percentage points.
 
-## 2. Theoretical edge (alpha)
+## 4. Rejection rule (fixed before training)
 
-- `close > vwap` means the bar's volume-weighted trading happened *below* where
-  the bar finished: late-bar buyers lifted price, i.e. aggressive buy-side
-  order flow at the end of the bar. On thin prediction-market CLOBs, informed
-  flow is persistent (Kyle 1985), so intrabar terminal pressure should carry
-  short-horizon continuation in the next bar(s).
-- Logit space: a 1¢ move at p=0.50 and at p=0.97 carry very different
-  information. Logit differences equalise this, making the signal comparable
-  across a market's lifetime and across markets.
-- Rolling z-scoring adapts to each market's micro-structure regime (tick size,
-  liquidity) without looking ahead.
+Reject for the default observation set if **any** holds:
+1. The validation partial IC at 24 bars is not positive with its interval above 0.
+2. The test difference in mean return (candidate minus baseline, seeds averaged) has an
+   interval that includes 0 or lies below it.
+3. The candidate's cross-market Sharpe beats the baseline's in fewer than 4 of 5 seeds.
 
-## 3. Validation strategy
-
-1. **Unit / leakage tests** (`tests/test_logit_vwap_pressure.py`):
-   - *Truncation invariance*: feature at bar t computed on `history[:t+1]`
-     equals feature at bar t computed on the full history → future bars cannot
-     affect the past.
-   - *Future-shock test*: perturbing all bars after t leaves values ≤ t unchanged.
-   - *Shifted-target test*: correlation of the feature with a pure-noise
-     future target shifted forward is ~0 and the feature is unchanged when the
-     target column is appended.
-   - NaN-free, bounded, correct shape, zero-volume bars → 0.
-   - Env integration: `check_env` passes with the feature in `extra_features`;
-     `reset()`/`step()` produce `(lookback, N_WINDOW_FEATURES+1)` windows.
-2. **Chronological split** via existing `training.splits.chronological_split`
-   (markets sorted by `end_date`, last 20 % held out; no shuffling).
-3. **Bounded A/B training** via `scripts/train.py` (real SB3/PyTorch PPO):
-   baseline (no extra features) vs. `--extra-features logit_vwap_pressure`,
-   same seed, same timesteps. Compare eval mean reward, return and per-episode
-   Sharpe on the held-out (later) markets.
+Training runs whatever rule 1 says. Parameters will not change after seeing results.
