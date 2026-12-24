@@ -77,6 +77,34 @@ def _signed_tokens(trades: pd.DataFrame) -> np.ndarray:
     return np.where(buy, 1.0, -1.0) * trades["token_amount"].to_numpy()
 
 
+def _clean_trades(trades: pd.DataFrame, price_eps: float) -> pd.DataFrame:
+    """Typed, time-ordered copy of the trades, with the signed taker volume added."""
+    has_side = "side" in trades.columns
+    cols = ["datetime", "price", "usd_amount", "token_amount"] + ["side"] * has_side
+    df = trades.loc[:, cols].copy()
+    df["datetime"] = pd.to_datetime(df["datetime"], utc=True)
+    # Stable: trades in the same second keep the caller's (on-chain) order.
+    df = df.sort_values("datetime", kind="stable").reset_index(drop=True)
+    df["price"] = df["price"].astype(float).clip(price_eps, 1.0 - price_eps)
+    df["usd_amount"] = df["usd_amount"].astype(float).abs()
+    df["token_amount"] = df["token_amount"].astype(float).abs()
+    df["net_tokens"] = _signed_tokens(df) if has_side else np.nan
+    return df
+
+
+def _fill_idle_bars(agg: pd.DataFrame, has_side: bool) -> pd.DataFrame:
+    """Bars without trades keep the last close and get zero volume."""
+    agg["close"] = agg["close"].ffill()
+    for col in ("open", "high", "low"):
+        agg[col] = agg[col].fillna(agg["close"])
+    for col in ("volume_usd", "volume_tokens", "n_trades", "rv", "taker_net_tokens"):
+        agg[col] = agg[col].fillna(0.0)
+    if not has_side:  # unknown is not the same as balanced
+        agg["taker_net_tokens"] = np.nan
+    agg["n_trades"] = agg["n_trades"].astype(np.int64)
+    return agg
+
+
 def build_bars(
     trades: pd.DataFrame,
     bar_size: str,
@@ -100,17 +128,7 @@ def build_bars(
         return pd.DataFrame(columns=_BAR_COLUMNS)
 
     has_side = "side" in trades.columns
-    cols = ["datetime", "price", "usd_amount", "token_amount"] + ["side"] * has_side
-    df = trades.loc[:, cols].copy()
-    df["datetime"] = pd.to_datetime(df["datetime"], utc=True)
-    # Stable: trades in the same second keep the caller's (on-chain) order.
-    df = df.sort_values("datetime", kind="stable").reset_index(drop=True)
-    df["price"] = df["price"].astype(float).clip(price_eps, 1.0 - price_eps)
-    df["usd_amount"] = df["usd_amount"].astype(float).abs()
-    df["token_amount"] = df["token_amount"].astype(float).abs()
-
-    df["net_tokens"] = _signed_tokens(df) if has_side else np.nan
-
+    df = _clean_trades(trades, price_eps)
     end_ts = pd.to_datetime(end_date, utc=True)
     df = df[df["datetime"] <= end_ts]
     if df.empty:
@@ -134,22 +152,13 @@ def build_bars(
 
     first_bar = df["datetime"].iloc[0].floor(bar_size)
     last_trade_bar = df["datetime"].iloc[-1].floor(bar_size)
-    end_bar = end_ts.floor(bar_size)
-    last_bar = min(last_trade_bar, end_bar)
+    last_bar = min(last_trade_bar, end_ts.floor(bar_size))
     if last_bar < first_bar:
         return pd.DataFrame(columns=_BAR_COLUMNS)
     full_index = pd.date_range(first_bar, last_bar, freq=bar_size, tz="UTC")
     agg = agg.reindex(full_index)
 
-    agg["close"] = agg["close"].ffill()
-    agg["open"] = agg["open"].fillna(agg["close"])
-    agg["high"] = agg["high"].fillna(agg["close"])
-    agg["low"] = agg["low"].fillna(agg["close"])
-    for col in ("volume_usd", "volume_tokens", "n_trades", "rv", "taker_net_tokens"):
-        agg[col] = agg[col].fillna(0.0)
-    if not has_side:  # unknown is not the same as balanced
-        agg["taker_net_tokens"] = np.nan
-    agg["n_trades"] = agg["n_trades"].astype(np.int64)
+    agg = _fill_idle_bars(agg, has_side)
 
     for col in ("open", "high", "low", "close"):
         agg[col] = agg[col].clip(price_eps, 1.0 - price_eps)
