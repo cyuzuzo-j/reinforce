@@ -22,6 +22,7 @@ class Bar:
     n_trades: int
     hl_range: float
     rv: float
+    taker_net_tokens: float = float("nan")  # NaN when the taker side is unknown
 
 
 @dataclass(frozen=True)
@@ -60,6 +61,7 @@ def _bars_df_to_list(df: pd.DataFrame) -> list[Bar]:
             n_trades=int(row.n_trades),
             hl_range=float(row.hl_range),
             rv=float(row.rv),
+            taker_net_tokens=float(row.taker_net_tokens),
         )
         for ts, row in df.iterrows()
     ]

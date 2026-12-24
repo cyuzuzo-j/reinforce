@@ -9,6 +9,7 @@ from typing import Any, Iterable
 import duckdb
 import numpy as np
 import pandas as pd
+import pyarrow.parquet as pq
 
 from polymarket_gym.config import EnvConfig
 
@@ -64,7 +65,16 @@ _BAR_COLUMNS = [
     "n_trades",
     "hl_range",
     "rv",
+    "taker_net_tokens",
 ]
+
+
+def _signed_tokens(trades: pd.DataFrame) -> np.ndarray:
+    """Token amount, positive for taker buys and negative for taker sells."""
+    buy, sell = trades["side"] == "BUY", trades["side"] == "SELL"
+    if not (buy | sell).all():
+        raise ValueError("side must be BUY or SELL on every trade")
+    return np.where(buy, 1.0, -1.0) * trades["token_amount"].to_numpy()
 
 
 def build_bars(
@@ -76,6 +86,8 @@ def build_bars(
     """Resample a per-market trade DataFrame into OHLCV bars + features.
 
     Required columns on `trades`: ``datetime``, ``price``, ``usd_amount``, ``token_amount``.
+    Optional: ``side`` (taker direction, YES view, "BUY" or "SELL"). It gives
+    ``taker_net_tokens``, tokens bought minus sold by takers, which is NaN without it.
 
     Behavior:
       - Resamples to ``bar_size`` aligned bars between the first trade and
@@ -87,13 +99,17 @@ def build_bars(
     if trades.empty:
         return pd.DataFrame(columns=_BAR_COLUMNS)
 
-    df = trades.loc[:, ["datetime", "price", "usd_amount", "token_amount"]].copy()
+    has_side = "side" in trades.columns
+    cols = ["datetime", "price", "usd_amount", "token_amount"] + ["side"] * has_side
+    df = trades.loc[:, cols].copy()
     df["datetime"] = pd.to_datetime(df["datetime"], utc=True)
     # Stable: trades in the same second keep the caller's (on-chain) order.
     df = df.sort_values("datetime", kind="stable").reset_index(drop=True)
     df["price"] = df["price"].astype(float).clip(price_eps, 1.0 - price_eps)
     df["usd_amount"] = df["usd_amount"].astype(float).abs()
     df["token_amount"] = df["token_amount"].astype(float).abs()
+
+    df["net_tokens"] = _signed_tokens(df) if has_side else np.nan
 
     end_ts = pd.to_datetime(end_date, utc=True)
     df = df[df["datetime"] <= end_ts]
@@ -112,6 +128,7 @@ def build_bars(
         volume_usd=("usd_amount", "sum"),
         volume_tokens=("token_amount", "sum"),
         n_trades=("price", "count"),
+        taker_net_tokens=("net_tokens", "sum"),
         rv=("log_ret", lambda s: float(np.nanstd(s.to_numpy(), ddof=0)) if s.notna().any() else 0.0),
     )
 
@@ -128,8 +145,10 @@ def build_bars(
     agg["open"] = agg["open"].fillna(agg["close"])
     agg["high"] = agg["high"].fillna(agg["close"])
     agg["low"] = agg["low"].fillna(agg["close"])
-    for col in ("volume_usd", "volume_tokens", "n_trades", "rv"):
+    for col in ("volume_usd", "volume_tokens", "n_trades", "rv", "taker_net_tokens"):
         agg[col] = agg[col].fillna(0.0)
+    if not has_side:  # unknown is not the same as balanced
+        agg["taker_net_tokens"] = np.nan
     agg["n_trades"] = agg["n_trades"].astype(np.int64)
 
     for col in ("open", "high", "low", "close"):
@@ -156,6 +175,7 @@ class MarketLoader:
         self.quant_path = Path(quant_path)
         self._con = duckdb.connect()
         self._markets = self._load_markets()
+        self._has_side = "side" in pq.read_schema(self.quant_path).names
         self._trade_spans: dict[str, tuple[pd.Timestamp, pd.Timestamp]] | None = None
 
     def _load_markets(self) -> pd.DataFrame:
@@ -201,8 +221,9 @@ class MarketLoader:
         return eligible
 
     def load_trades(self, market_id: str) -> pd.DataFrame:
+        side = ", side" if self._has_side else ""
         query = (
-            "SELECT datetime, price, usd_amount, token_amount "
+            f"SELECT datetime, price, usd_amount, token_amount{side} "
             "FROM read_parquet(?, file_row_number = true) WHERE market_id = ? "
             "ORDER BY datetime, file_row_number"
         )

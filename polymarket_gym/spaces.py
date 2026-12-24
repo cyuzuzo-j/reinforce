@@ -112,6 +112,7 @@ def _history_to_df(history: list[Bar]) -> pd.DataFrame:
             "n_trades": [b.n_trades for b in history],
             "hl_range": [b.hl_range for b in history],
             "rv": [b.rv for b in history],
+            "taker_net_tokens": [b.taker_net_tokens for b in history],
         },
         index=pd.Index([b.ts for b in history], name="ts"),
     )
