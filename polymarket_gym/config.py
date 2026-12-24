@@ -18,6 +18,10 @@ class EnvConfig:
     price_eps: float = 1e-6
     seed: int | None = None
     extra_features: tuple[str, ...] = ()
+    # Stricter fills, both off by default. ``half_spread`` is in price units and is
+    # paid on every fill; ``fill_idle_bars=False`` rejects orders in bars with no trade.
+    half_spread: float = 0.0
+    fill_idle_bars: bool = True
 
     @property
     def fee_rate(self) -> float:
