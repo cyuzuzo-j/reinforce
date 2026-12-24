@@ -35,7 +35,7 @@ logger = logging.getLogger("build_sample")
 
 REPO_ID = "SII-WANGZJ/Polymarket_data"
 COLUMNS = ["timestamp", "block_number", "log_index", "market_id", "price",
-           "usd_amount", "token_amount"]
+           "usd_amount", "token_amount", "side"]
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -50,7 +50,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--min-early-trades", type=int, default=50)
     p.add_argument("--min-bars", type=int, default=33, help="keep at lookback + 1")
     p.add_argument("--seed", type=int, default=0)
-    p.add_argument("--release", default="2026-12-14", help="dataset release folder")
+    p.add_argument("--release", default="2026-12-23", help="dataset release (tag and folder)")
     p.add_argument("--out", type=Path, default=Path("data"))
     return p.parse_args(argv)
 
@@ -81,7 +81,7 @@ def _overlapping_row_groups(meta: pq.FileMetaData, start: float, end: float) -> 
 
 def download_trades(ids: list[str], a: argparse.Namespace) -> pd.DataFrame:
     """Read the row groups covering the date range, keeping only ``ids``."""
-    path = f"datasets/{REPO_ID}/{a.release}/quant.parquet"
+    path = f"datasets/{REPO_ID}@v{a.release}/{a.release}/quant.parquet"
     wanted, local = pa.array(ids, pa.string()), threading.local()
 
     def read(i: int) -> pa.Table:
@@ -102,7 +102,7 @@ def download_trades(ids: list[str], a: argparse.Namespace) -> pd.DataFrame:
         df = pa.concat_tables(pool.map(read, groups)).to_pandas()
     df = df.sort_values(["market_id", "block_number", "log_index"], kind="stable")
     df["datetime"] = pd.to_datetime(df["timestamp"].astype("int64"), unit="s", utc=True)
-    return df[["market_id", "datetime", "price", "usd_amount", "token_amount"]]
+    return df[["market_id", "datetime", "price", "usd_amount", "token_amount", "side"]]
 
 
 def select(markets: pd.DataFrame, trades: pd.DataFrame, a: argparse.Namespace) -> list[str]:
@@ -127,7 +127,8 @@ def main(argv: list[str] | None = None) -> int:
         logging.getLogger(noisy).setLevel(logging.WARNING)
     t0 = time.monotonic()
     a.out.mkdir(parents=True, exist_ok=True)
-    path = hf_hub_download(REPO_ID, f"{a.release}/markets.parquet", repo_type="dataset")
+    path = hf_hub_download(REPO_ID, f"{a.release}/markets.parquet", repo_type="dataset",
+                           revision=f"v{a.release}")
     markets = candidate_markets(path, a)
     trades = download_trades(markets["market_id"].tolist(), a)
     keep = select(markets, trades, a)
