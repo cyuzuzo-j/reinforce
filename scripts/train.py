@@ -52,6 +52,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--min-bars-per-episode", type=int, default=33, help="keep at lookback + 1")
     p.add_argument("--initial-cash", type=float, default=1_000.0)
     p.add_argument("--fee-bps", type=float, default=10.0)
+    p.add_argument("--half-spread", type=float, default=0.0, help="price units, per fill")
+    p.add_argument("--no-idle-fills", action="store_true", help="no fill in bars without trades")
     p.add_argument("--invalid-action-penalty", type=float, default=0.0)
     p.add_argument("--learning-rate", type=float, default=3e-4)
     p.add_argument("--n-steps", type=int, default=2048)
@@ -101,6 +103,8 @@ def main(argv: list[str] | None = None) -> int:
         invalid_action_penalty=args.invalid_action_penalty,
         seed=args.seed,
         extra_features=tuple(args.extra_features),
+        half_spread=args.half_spread,
+        fill_idle_bars=not args.no_idle_fills,
     )
 
     loader = MarketLoader(markets_path, quant_path)
