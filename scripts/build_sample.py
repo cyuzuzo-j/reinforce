@@ -89,7 +89,11 @@ def download_trades(ids: list[str], a: argparse.Namespace) -> pd.DataFrame:
             handle = HfFileSystem().open(path, block_size=1 << 20)
             local.file = pq.ParquetFile(handle, pre_buffer=True)
         t = local.file.read_row_group(i, columns=COLUMNS)
-        return t.filter(pc.is_in(t["market_id"].cast(pa.string()), value_set=wanted))
+        t = t.filter(pc.is_in(t["market_id"].cast(pa.string()), value_set=wanted))
+        for name in ("market_id", "side"):  # repeated strings: keep large pools in memory
+            codes = t[name].cast(pa.string()).dictionary_encode()
+            t = t.set_column(t.schema.get_field_index(name), name, codes)
+        return t
 
     with HfFileSystem().open(path) as handle:
         meta = pq.ParquetFile(handle).metadata
@@ -99,7 +103,7 @@ def download_trades(ids: list[str], a: argparse.Namespace) -> pd.DataFrame:
     groups = _overlapping_row_groups(meta, start, end + 30 * 86_400)
     logger.info("reading %d of %d row groups", len(groups), meta.num_row_groups)
     with ThreadPoolExecutor(6) as pool:
-        df = pa.concat_tables(pool.map(read, groups)).to_pandas()
+        df = pa.concat_tables(pool.map(read, groups)).unify_dictionaries().to_pandas()
     df = df.sort_values(["market_id", "block_number", "log_index"], kind="stable")
     df["datetime"] = pd.to_datetime(df["timestamp"].astype("int64"), unit="s", utc=True)
     return df[["market_id", "datetime", "price", "usd_amount", "token_amount", "side"]]
@@ -136,7 +140,7 @@ def main(argv: list[str] | None = None) -> int:
         logger.error("no eligible markets after filtering")
         return 2
     markets = markets[markets["market_id"].isin(keep)]
-    trades = trades[trades["market_id"].isin(keep)]
+    trades = trades[trades["market_id"].isin(keep)].astype({"market_id": str, "side": str})
     assert trades["price"].between(0.0, 1.0).all(), "price outside [0, 1]"
     assert not trades.isna().any().any(), "NaN in trades"
     markets.to_parquet(a.out / "markets.parquet", index=False)
