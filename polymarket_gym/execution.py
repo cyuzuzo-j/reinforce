@@ -32,7 +32,11 @@ class ExecutionVenue(Protocol):
 
 
 class SimulatedVenue:
-    """Fills the agent's order at next-bar open ± fee_bps. Full bankroll semantics."""
+    """Fills the agent's order at next-bar open ± half_spread ± fee_bps.
+
+    Full bankroll semantics. With ``cfg.fill_idle_bars=False`` an order is dropped
+    when the next bar had no trades, because its open is only a carried-forward price.
+    """
 
     def submit(
         self,
@@ -43,8 +47,11 @@ class SimulatedVenue:
         cfg: EnvConfig,
     ) -> FillResult:
         fee = cfg.fee_rate
+        if not cfg.fill_idle_bars and next_bar.n_trades == 0:
+            return FillResult.noop()
         if action == 2 and position_tokens == 0.0 and cash > 0.0:
-            fill_price = next_bar.open * (1.0 + fee)
+            ask = min(next_bar.open + cfg.half_spread, 1.0)
+            fill_price = ask * (1.0 + fee)
             tokens = cash / fill_price
             fee_paid = cash * fee / (1.0 + fee)
             return FillResult(
@@ -54,8 +61,9 @@ class SimulatedVenue:
                 fee_paid=fee_paid,
             )
         if action == 0 and position_tokens > 0.0:
-            fill_price = next_bar.open * (1.0 - fee)
-            gross = position_tokens * next_bar.open
+            bid = max(next_bar.open - cfg.half_spread, 0.0)
+            fill_price = bid * (1.0 - fee)
+            gross = position_tokens * bid
             proceeds = position_tokens * fill_price
             fee_paid = gross - proceeds
             return FillResult(
