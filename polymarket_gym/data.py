@@ -9,6 +9,7 @@ from typing import Any, Iterable
 import duckdb
 import numpy as np
 import pandas as pd
+import pyarrow.parquet as pq
 
 from polymarket_gym.config import EnvConfig
 
@@ -64,7 +65,47 @@ _BAR_COLUMNS = [
     "n_trades",
     "hl_range",
     "rv",
+    "taker_net_tokens",
+    "taker_net_trades",
 ]
+_TAKER_COLUMNS = ["taker_net_tokens", "taker_net_trades"]
+
+
+def _taker_sign(trades: pd.DataFrame) -> np.ndarray:
+    """+1 for taker buys and -1 for taker sells."""
+    buy, sell = trades["side"] == "BUY", trades["side"] == "SELL"
+    if not (buy | sell).all():
+        raise ValueError("side must be BUY or SELL on every trade")
+    return np.where(buy, 1.0, -1.0)
+
+
+def _clean_trades(trades: pd.DataFrame, price_eps: float) -> pd.DataFrame:
+    """Typed, time-ordered copy of the trades, with the taker direction added."""
+    has_side = "side" in trades.columns
+    cols = ["datetime", "price", "usd_amount", "token_amount"] + ["side"] * has_side
+    df = trades.loc[:, cols].copy()
+    df["datetime"] = pd.to_datetime(df["datetime"], utc=True)
+    # Stable: trades in the same second keep the caller's (on-chain) order.
+    df = df.sort_values("datetime", kind="stable").reset_index(drop=True)
+    df["price"] = df["price"].astype(float).clip(price_eps, 1.0 - price_eps)
+    df["usd_amount"] = df["usd_amount"].astype(float).abs()
+    df["token_amount"] = df["token_amount"].astype(float).abs()
+    df["taker_sign"] = _taker_sign(df) if has_side else np.nan
+    df["net_tokens"] = df["taker_sign"] * df["token_amount"]
+    return df
+
+
+def _fill_idle_bars(agg: pd.DataFrame, has_side: bool) -> pd.DataFrame:
+    """Bars without trades keep the last close and get zero volume."""
+    agg["close"] = agg["close"].ffill()
+    for col in ("open", "high", "low"):
+        agg[col] = agg[col].fillna(agg["close"])
+    for col in ("volume_usd", "volume_tokens", "n_trades", "rv", *_TAKER_COLUMNS):
+        agg[col] = agg[col].fillna(0.0)
+    if not has_side:  # unknown is not the same as balanced
+        agg[_TAKER_COLUMNS] = np.nan
+    agg["n_trades"] = agg["n_trades"].astype(np.int64)
+    return agg
 
 
 def build_bars(
@@ -76,6 +117,9 @@ def build_bars(
     """Resample a per-market trade DataFrame into OHLCV bars + features.
 
     Required columns on `trades`: ``datetime``, ``price``, ``usd_amount``, ``token_amount``.
+    Optional: ``side`` (taker direction, YES view, "BUY" or "SELL"). It gives
+    ``taker_net_tokens``, tokens bought minus sold by takers, and ``taker_net_trades``,
+    taker buy trades minus sell trades. Both are NaN without it.
 
     Behavior:
       - Resamples to ``bar_size`` aligned bars between the first trade and
@@ -87,14 +131,8 @@ def build_bars(
     if trades.empty:
         return pd.DataFrame(columns=_BAR_COLUMNS)
 
-    df = trades.loc[:, ["datetime", "price", "usd_amount", "token_amount"]].copy()
-    df["datetime"] = pd.to_datetime(df["datetime"], utc=True)
-    # Stable: trades in the same second keep the caller's (on-chain) order.
-    df = df.sort_values("datetime", kind="stable").reset_index(drop=True)
-    df["price"] = df["price"].astype(float).clip(price_eps, 1.0 - price_eps)
-    df["usd_amount"] = df["usd_amount"].astype(float).abs()
-    df["token_amount"] = df["token_amount"].astype(float).abs()
-
+    has_side = "side" in trades.columns
+    df = _clean_trades(trades, price_eps)
     end_ts = pd.to_datetime(end_date, utc=True)
     df = df[df["datetime"] <= end_ts]
     if df.empty:
@@ -112,25 +150,20 @@ def build_bars(
         volume_usd=("usd_amount", "sum"),
         volume_tokens=("token_amount", "sum"),
         n_trades=("price", "count"),
+        taker_net_tokens=("net_tokens", "sum"),
+        taker_net_trades=("taker_sign", "sum"),
         rv=("log_ret", lambda s: float(np.nanstd(s.to_numpy(), ddof=0)) if s.notna().any() else 0.0),
     )
 
     first_bar = df["datetime"].iloc[0].floor(bar_size)
     last_trade_bar = df["datetime"].iloc[-1].floor(bar_size)
-    end_bar = end_ts.floor(bar_size)
-    last_bar = min(last_trade_bar, end_bar)
+    last_bar = min(last_trade_bar, end_ts.floor(bar_size))
     if last_bar < first_bar:
         return pd.DataFrame(columns=_BAR_COLUMNS)
     full_index = pd.date_range(first_bar, last_bar, freq=bar_size, tz="UTC")
     agg = agg.reindex(full_index)
 
-    agg["close"] = agg["close"].ffill()
-    agg["open"] = agg["open"].fillna(agg["close"])
-    agg["high"] = agg["high"].fillna(agg["close"])
-    agg["low"] = agg["low"].fillna(agg["close"])
-    for col in ("volume_usd", "volume_tokens", "n_trades", "rv"):
-        agg[col] = agg[col].fillna(0.0)
-    agg["n_trades"] = agg["n_trades"].astype(np.int64)
+    agg = _fill_idle_bars(agg, has_side)
 
     for col in ("open", "high", "low", "close"):
         agg[col] = agg[col].clip(price_eps, 1.0 - price_eps)
@@ -156,6 +189,7 @@ class MarketLoader:
         self.quant_path = Path(quant_path)
         self._con = duckdb.connect()
         self._markets = self._load_markets()
+        self._has_side = "side" in pq.read_schema(self.quant_path).names
         self._trade_spans: dict[str, tuple[pd.Timestamp, pd.Timestamp]] | None = None
 
     def _load_markets(self) -> pd.DataFrame:
@@ -201,8 +235,9 @@ class MarketLoader:
         return eligible
 
     def load_trades(self, market_id: str) -> pd.DataFrame:
+        side = ", side" if self._has_side else ""
         query = (
-            "SELECT datetime, price, usd_amount, token_amount "
+            f"SELECT datetime, price, usd_amount, token_amount{side} "
             "FROM read_parquet(?, file_row_number = true) WHERE market_id = ? "
             "ORDER BY datetime, file_row_number"
         )

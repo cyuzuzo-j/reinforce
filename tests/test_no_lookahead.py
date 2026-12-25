@@ -62,7 +62,7 @@ def history() -> pd.DataFrame:
     close = 1 / (1 + np.exp(-np.cumsum(rng.normal(0, 0.1, n))))
     half = np.abs(rng.normal(0, 0.01, n))
     idx = pd.date_range("2024-01-01", periods=n, freq="1h", tz="UTC")
-    return pd.DataFrame(
+    bars = pd.DataFrame(
         {
             "open": np.r_[close[0], close[:-1]],
             "high": np.clip(close + half, None, 0.999),
@@ -76,6 +76,9 @@ def history() -> pd.DataFrame:
         },
         index=idx,
     )
+    bars["taker_net_tokens"] = bars["volume_tokens"] * rng.uniform(-1, 1, n)
+    bars["taker_net_trades"] = np.round(bars["n_trades"] * rng.uniform(-1, 1, n))
+    return bars
 
 
 @pytest.mark.parametrize("name", available())
