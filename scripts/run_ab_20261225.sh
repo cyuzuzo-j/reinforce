@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Train the baseline-only pilot or the taker_size_skew A/B, four runs at a time.
+# Train the baseline-only pilot or the taker_size_skew A/B, five runs at a time.
 # Usage: PYTHONPATH=. scripts/run_ab_20261225.sh pilot
 #        PYTHONPATH=. scripts/run_ab_20261225.sh ab A|B|C
 set -euo pipefail
@@ -24,4 +24,4 @@ else
   for s in 0 1 2; do cp -r "runs/pilot$2_s$s" "runs/base_s$s"; done
   for s in 0 1 2 3 4; do echo "cand $2 $s"; done
   for s in 3 4; do echo "base $2 $s"; done
-fi | xargs -P 4 -L 1 bash -c 'train "$0" "$1" "$2"'
+fi | xargs -P 5 -L 1 bash -c 'train "$0" "$1" "$2"'

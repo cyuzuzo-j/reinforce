@@ -138,8 +138,7 @@ def build_bars(
     if df.empty:
         return pd.DataFrame(columns=_BAR_COLUMNS)
 
-    df["log_price"] = np.log(df["price"].to_numpy())
-    df["log_ret"] = df["log_price"].diff()
+    df["log_ret"] = np.log(df["price"]).diff()
 
     grouper = pd.Grouper(key="datetime", freq=bar_size, label="left", closed="left")
     agg = df.groupby(grouper).agg(
@@ -161,10 +160,7 @@ def build_bars(
     if last_bar < first_bar:
         return pd.DataFrame(columns=_BAR_COLUMNS)
     full_index = pd.date_range(first_bar, last_bar, freq=bar_size, tz="UTC")
-    agg = agg.reindex(full_index)
-
-    agg = _fill_idle_bars(agg, has_side)
-
+    agg = _fill_idle_bars(agg.reindex(full_index), has_side)
     for col in ("open", "high", "low", "close"):
         agg[col] = agg[col].clip(price_eps, 1.0 - price_eps)
     agg["hl_range"] = (agg["high"] - agg["low"]).clip(lower=0.0)
