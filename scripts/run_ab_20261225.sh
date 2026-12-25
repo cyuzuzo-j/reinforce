@@ -20,5 +20,8 @@ export -f train
 if [[ $1 == pilot ]]; then
   for s in 0 1 2; do for x in A B C; do echo "pilot$x $x $s"; done; done
 else
-  for arm in cand base; do for s in 0 1 2 3 4; do echo "$arm $2 $s"; done; done
+  # Baseline seeds 0 to 2 are the pilot runs of the chosen setting: same command, same seed.
+  for s in 0 1 2; do cp -r "runs/pilot$2_s$s" "runs/base_s$s"; done
+  for s in 0 1 2 3 4; do echo "cand $2 $s"; done
+  for s in 3 4; do echo "base $2 $s"; done
 fi | xargs -P 4 -L 1 bash -c 'train "$0" "$1" "$2"'
