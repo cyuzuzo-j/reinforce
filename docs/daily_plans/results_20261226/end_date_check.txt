@@ -1,0 +1,4 @@
+dev yes n 384 end_date early by >1d 0.578 >2d 0.057 >7d 0.052
+dev no n 879 end_date early by >1d 0.578 >2d 0.048 >7d 0.046
+test yes n 229 end_date early by >1d 0.022 >2d 0.009 >7d 0.009
+test no n 383 end_date early by >1d 0.023 >2d 0.005 >7d 0.003
