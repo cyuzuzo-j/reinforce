@@ -1,75 +1,94 @@
-# Daily Feature Plan — 2026-12-20: `logit_vwap_pressure`
+# Plan, 2026-12-26: `deadline_decay`
 
-## 0. Historical context (what is NOT being repeated)
+## 0. What has been tried
 
-| Registered feature | Space | Inputs | Hyper-params |
-|---|---|---|---|
-| `sma_close` | linear price | close | window=10 |
-| `log_return_momentum` | log price | close | lookback=5 |
-| `rsi` | linear Δprice | close | window=14 |
-| `macd` | linear price | close | 12/26/9 EWM |
-| `bollinger_bands` | linear price | close | 20, 2σ |
-| `atr` | linear price | high/low/close | 14 |
+`main` registers over 30 features, all built from price and volume. Unmerged branches add a
+variance clock, a 7-day channel, a path-consistency ratio, 24-bar taker imbalance and taker
+size skew. None was recommended for the defaults, and the last four runs failed their
+validation gate. **No feature has used the time left in hours.** The policy sees the time left
+only as a share of the scheduled life, so 3 days left of 6 looks like 20 days left of 40.
 
-Every existing feature is a transform of the *price path only*. None uses the
-`volume_usd / volume_tokens` cross-ratio, and none works in **logit
-(probability-odds) space**, which is the natural geometry of a bounded
-binary-outcome price. Today's feature is a cross-feature ratio in a new space.
+The last report asks to pause RL A/Bs until an edge after costs is visible in a simple
+regression. This run includes that check (section 3), next to the A/B.
 
-Side observation: `macd`, `bollinger_bands` and `atr` write columns whose names
-differ from their registry `name`, so `spaces._extra_features_block` rejects
-them. They are unusable through `--extra-features` today. Not fixed here (out of
-scope, flagged in EVALUATION_README).
+## 1. Formula
 
-## 1. Mathematical definition
+Markets ask "will X happen by date D?". If X arrives at a constant rate and has not
+happened by t, a fair price p_t falls to 1 - (1 - p_t)^s after 24 more quiet hours:
 
-Per bar *t*, with ε = 1e-4:
+    h_t   = hours from the close of bar t to the deadline, at least 0
+    s_t   = max(h_t - 24, 0) / h_t                    (0 when h_t = 0)
+    out_t = p_t - [1 - (1 - p_t)^s_t] = (1 - p_t)^s_t - (1 - p_t)
 
-1. Bar VWAP (YES-token units):
-   `vwap_t = volume_usd_t / volume_tokens_t` if `volume_tokens_t > 0`, else NaN.
-2. Clip into the open simplex: `p ↦ clip(p, ε, 1-ε)` for both `vwap_t` and `close_t`.
-3. Logit gap ("pressure"):
-   `d_t = logit(close_t) - logit(vwap_t)`, `logit(p) = ln(p / (1-p))`.
-4. Imputation (explicit): empty bars have no VWAP → `d_t = NaN` → **set to 0**
-   (no trades ⇒ no intrabar pressure; deliberately *not* forward-filled because
-   carrying stale pressure into idle bars would fabricate signal).
-5. Causal rolling standardisation (window W = 48, min_periods = 8):
-   `z_t = (d_t - mean(d_{t-W+1..t})) / std(d_{t-W+1..t})`
-   — only past and present bars; no global `.mean()`/`.std()`.
-6. Post-processing: std < 1e-9 or warm-up NaN → forward-fill then 0-fill;
-   finally clip to [-5, 5] and cast to float32.
+- `out_t` is the price fall due in 24 hours if nothing happens, in price units, from 0 to 1.
+- p_t is the close of bar t. h_t uses the end of bar t and the deadline, both known at t.
+- There is no window, so no warm-up. Prices are already forward-filled inside a market.
+- The 24-hour horizon matches the IC target. It will not be changed after seeing results.
 
-Output column: `logit_vwap_pressure` (name == registry name, so the env accepts it).
+**The deadline is read from the question text**, not from `end_date`. The dataset's
+`end_date` often differs from the deadline in the question, and for some markets that
+resolved YES it is the day of the event. It would leak. The question is public from creation.
 
-## 2. Theoretical edge (alpha)
+## 2. Expected edge
 
-- `close > vwap` means the bar's volume-weighted trading happened *below* where
-  the bar finished: late-bar buyers lifted price, i.e. aggressive buy-side
-  order flow at the end of the bar. On thin prediction-market CLOBs, informed
-  flow is persistent (Kyle 1985), so intrabar terminal pressure should carry
-  short-horizon continuation in the next bar(s).
-- Logit space: a 1¢ move at p=0.50 and at p=0.97 carry very different
-  information. Logit differences equalise this, making the signal comparable
-  across a market's lifetime and across markets.
-- Rolling z-scoring adapts to each market's micro-structure regime (tick size,
-  liquidity) without looking ahead.
+Hypothesis: **negative** relation with later returns. In a fair market the decay is exactly
+offset by the chance of a jump to 1. If YES holders anchor on yesterday's price and
+overpay for exciting events, the decay is larger than the jumps, and more so where more is
+due. The other side is the retail YES buyer. It could persist because shorting YES (buying
+NO) at 95 cents ties up capital for a few cents.
 
-## 3. Validation strategy
+Rival explanation: prices already include it, so the relation is zero.
 
-1. **Unit / leakage tests** (`tests/test_logit_vwap_pressure.py`):
-   - *Truncation invariance*: feature at bar t computed on `history[:t+1]`
-     equals feature at bar t computed on the full history → future bars cannot
-     affect the past.
-   - *Future-shock test*: perturbing all bars after t leaves values ≤ t unchanged.
-   - *Shifted-target test*: correlation of the feature with a pure-noise
-     future target shifted forward is ~0 and the feature is unchanged when the
-     target column is appended.
-   - NaN-free, bounded, correct shape, zero-volume bars → 0.
-   - Env integration: `check_env` passes with the feature in `extra_features`;
-     `reset()`/`step()` produce `(lookback, N_WINDOW_FEATURES+1)` windows.
-2. **Chronological split** via existing `training.splits.chronological_split`
-   (markets sorted by `end_date`, last 20 % held out; no shuffling).
-3. **Bounded A/B training** via `scripts/train.py` (real SB3/PyTorch PPO):
-   baseline (no extra features) vs. `--extra-features logit_vwap_pressure`,
-   same seed, same timesteps. Compare eval mean reward, return and per-episode
-   Sharpe on the held-out (later) markets.
+**Known limit.** The env can only buy YES. If the hypothesis is right, the agent can avoid
+losses with it but cannot collect the decay. A flat agent does as well.
+
+## 3. Validation
+
+**Data.** SII-WANGZJ/Polymarket_data release 2026-12-24,
+`scripts/build_deadline_sample_20261226.py`: resolved markets whose question gives a
+"by" or "before" date 7 to 45 days after creation, first outcome "Yes", at least 50 trades
+in the first 32 hours, at least 33 bars.
+
+| Split | Created from | Deadline by |
+|---|---|---|
+| Dev: train + validation | 2024-12-01 | 2026-03-31 |
+| Test, scored once | 2026-04-08 | 2026-12-22 |
+
+`chronological_split` (`--eval-frac 0.2`) separates train from validation and purges markets
+that overlap in time. The gap before test is 8 days. Events in dev, or scored on
+the 2026-12-24 and 2026-12-25 test splits, are removed from test. This market type has not been studied
+separately before, but the dev period has been used by four earlier runs. While choosing
+the data I saw the overall share of YES outcomes by quarter (20 to 46 %) and nothing else.
+
+**A/B.** `scripts/train.py`, seeds 0 to 4, 120,000 steps, 4 envs, `--n-steps 1024`,
+`--initial-cash 1 --half-spread 0.005 --no-idle-fills`. Arms differ only by
+`--extra-features deadline_decay`. Final model scored. 0.5 cents is the median half-spread
+measured by the last run, and it is charged in training **and** scoring. Yesterday's setting
+trained without a spread, which its report rated a serious flaw. Scoring is repeated at
+1 cent as a sensitivity check.
+
+**Validation gate.** Partial rank IC with the 24-hour return
+`close_{t+24} - open_{t+1}`. If the market has ended by t+24, the payoff replaces the close, so
+the settlement jump is included. Earlier runs left it out. Controls: price,
+p(1-p), 1/8/32/168-bar log-odds returns, share of scheduled life left. Also on prices with the
+bid-ask bounce removed. Secondary: the same with log hours left as a control.
+
+**Edge check.** Linear regressions of that return on the controls, with and without the
+feature, fitted on train. Trade when the forecast exceeds 1.2 cents (round trip), YES only,
+and separately YES or NO. Report the net return on validation.
+
+**Test metrics.** Mean return per market, Sharpe across markets, annualised Sharpe of the
+equal-weight daily portfolio. Intervals are 95 % and resample whole events. The spread
+across seeds is reported too, because five seeds cannot resolve small gaps.
+
+## 4. Rejection rule (fixed before training)
+
+Reject for the default observation set if **any** holds:
+1. Validation partial IC is not negative with its interval below 0, on raw **and** on
+   bounce-adjusted prices.
+2. The test difference in mean return (candidate minus baseline, seeds averaged) has an
+   interval that includes 0 or lies below it.
+3. The candidate's cross-market Sharpe beats the baseline's in fewer than 4 of 5 seeds.
+
+If fewer than 3 of 5 baseline seeds trade in at least 20 % of test markets, the A/B is also
+reported as uninformative. Training runs whatever rule 1 says.
