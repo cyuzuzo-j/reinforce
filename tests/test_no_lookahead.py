@@ -73,6 +73,7 @@ def history() -> pd.DataFrame:
             "n_trades": rng.integers(0, 12, n),
             "hl_range": 2 * half,
             "rv": half,
+            "hours_to_end": np.arange(n + 40, 40, -1.0),
         },
         index=idx,
     )

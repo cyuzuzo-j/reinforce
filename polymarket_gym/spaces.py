@@ -5,9 +5,9 @@ import pandas as pd
 from gymnasium import spaces
 
 from polymarket_gym.config import EnvConfig
-from polymarket_gym.feed import Bar
 from polymarket_gym.features.base import apply_features
 from polymarket_gym.features.registry import build as build_features
+from polymarket_gym.feed import Bar
 
 WINDOW_FEATURES = (
     "close",
@@ -63,7 +63,9 @@ def _causal_zscore(values: np.ndarray) -> np.ndarray:
     return ((values - mean) / std).astype(np.float32)
 
 
-def _window_from_history(history: list[Bar], cfg: EnvConfig) -> np.ndarray:
+def _window_from_history(
+    history: list[Bar], cfg: EnvConfig, scheduled_end: pd.Timestamp | None = None
+) -> np.ndarray:
     n = cfg.lookback
     if len(history) < n:
         raise ValueError(
@@ -95,7 +97,7 @@ def _window_from_history(history: list[Bar], cfg: EnvConfig) -> np.ndarray:
     ).astype(np.float32)
 
     if cfg.extra_features:
-        extra = _extra_features_block(history, cfg)
+        extra = _extra_features_block(history, cfg, scheduled_end)
         out = np.concatenate([out, extra], axis=1)
     return out
 
@@ -117,10 +119,29 @@ def _history_to_df(history: list[Bar]) -> pd.DataFrame:
     )
 
 
-def _extra_features_block(history: list[Bar], cfg: EnvConfig) -> np.ndarray:
-    history_df = _history_to_df(history)
-    window_df = history_df.tail(cfg.lookback)
+def _hours_to_end(
+    index: pd.Index, scheduled_end: pd.Timestamp | None, bar_size: str
+) -> np.ndarray:
+    """Hours from the close of each bar to the scheduled end; NaN without a schedule."""
+    if scheduled_end is None or pd.isna(scheduled_end):
+        return np.full(len(index), np.nan)
+    closes = pd.DatetimeIndex(index) + pd.Timedelta(bar_size)
+    left = (scheduled_end - closes) / pd.Timedelta("1h")
+    return np.maximum(np.asarray(left, dtype=np.float64), 0.0)
+
+
+def _extra_features_block(
+    history: list[Bar], cfg: EnvConfig, scheduled_end: pd.Timestamp | None = None
+) -> np.ndarray:
     pipeline = build_features(list(cfg.extra_features))
+    # A feature may declare how many bars before the window it reads. If all do, the
+    # rest of the history is not converted, which is most of the cost of a step.
+    before = [getattr(f, "history_bars", None) for f in pipeline]
+    if None not in before:
+        history = history[-(cfg.lookback + max(before)) :]
+    history_df = _history_to_df(history)
+    history_df["hours_to_end"] = _hours_to_end(history_df.index, scheduled_end, cfg.bar_size)
+    window_df = history_df.tail(cfg.lookback)
     enriched = apply_features(pipeline, window_df, history_df)
     cols = list(cfg.extra_features)
     missing = [c for c in cols if c not in enriched.columns]
@@ -157,7 +178,7 @@ def pack_observation(
     scheduled_end: pd.Timestamp,
     cfg: EnvConfig,
 ) -> dict:
-    window = _window_from_history(history, cfg)
+    window = _window_from_history(history, cfg, scheduled_end)
     position_frac = 1.0 if position_tokens > 0.0 else 0.0
     cash_frac = float(cash / cfg.initial_cash) if cfg.initial_cash > 0 else 0.0
     pv_norm = float(portfolio_value / cfg.initial_cash) if cfg.initial_cash > 0 else 0.0
