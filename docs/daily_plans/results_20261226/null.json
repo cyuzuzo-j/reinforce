@@ -1,0 +1,88 @@
+{
+  "train": {
+    "fair_market_partial_rank_ic_by_draw": [
+      -0.6086,
+      -0.6269,
+      -0.622,
+      -0.6152,
+      -0.6351
+    ],
+    "fair_market_mean_return_last_draw": {
+      "n": 397326,
+      "n_events": 698,
+      "mean": -0.00085,
+      "ci95": [
+        -0.0019,
+        0.00017
+      ]
+    },
+    "share_of_real_24h_returns_below_0": 0.5701,
+    "median_real_24h_return": -0.001,
+    "real_mean_slope_raw": {
+      "slope": 0.0414,
+      "ci95": [
+        -0.0551,
+        0.1089
+      ]
+    },
+    "real_mean_slope_mid": {
+      "slope": 0.0418,
+      "ci95": [
+        -0.056,
+        0.1075
+      ]
+    },
+    "real_mean_return_feature_over_2c": {
+      "n": 40805,
+      "n_events": 370,
+      "mean": -0.00541,
+      "ci95": [
+        -0.01305,
+        0.00278
+      ]
+    }
+  },
+  "val": {
+    "fair_market_partial_rank_ic_by_draw": [
+      -0.5602,
+      -0.5408,
+      -0.5424,
+      -0.5388,
+      -0.5727
+    ],
+    "fair_market_mean_return_last_draw": {
+      "n": 73983,
+      "n_events": 135,
+      "mean": -0.00315,
+      "ci95": [
+        -0.00744,
+        0.00035
+      ]
+    },
+    "share_of_real_24h_returns_below_0": 0.5743,
+    "median_real_24h_return": -0.002,
+    "real_mean_slope_raw": {
+      "slope": 0.0343,
+      "ci95": [
+        -0.1103,
+        0.1545
+      ]
+    },
+    "real_mean_slope_mid": {
+      "slope": 0.0331,
+      "ci95": [
+        -0.1116,
+        0.1508
+      ]
+    },
+    "real_mean_return_feature_over_2c": {
+      "n": 16144,
+      "n_events": 107,
+      "mean": 0.00581,
+      "ci95": [
+        -0.01661,
+        0.02841
+      ]
+    }
+  }
+}

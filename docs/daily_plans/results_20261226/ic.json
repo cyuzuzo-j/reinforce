@@ -1,0 +1,440 @@
+{
+  "train": {
+    "fwd1": {
+      "n_bars": 397326,
+      "n_events": 698,
+      "ic": -0.0328,
+      "ic_ci95": [
+        -0.0371,
+        -0.029
+      ],
+      "partial_ic": -0.0248,
+      "partial_ic_ci95": [
+        -0.0291,
+        -0.0209
+      ]
+    },
+    "fwd8": {
+      "n_bars": 397326,
+      "n_events": 698,
+      "ic": -0.1274,
+      "ic_ci95": [
+        -0.1376,
+        -0.1171
+      ],
+      "partial_ic": -0.0885,
+      "partial_ic_ci95": [
+        -0.0972,
+        -0.08
+      ]
+    },
+    "fwd24": {
+      "n_bars": 397326,
+      "n_events": 698,
+      "ic": -0.2163,
+      "ic_ci95": [
+        -0.2351,
+        -0.1977
+      ],
+      "partial_ic": -0.1404,
+      "partial_ic_ci95": [
+        -0.1545,
+        -0.1267
+      ]
+    },
+    "mid1": {
+      "n_bars": 397326,
+      "n_events": 698,
+      "ic": -0.0353,
+      "ic_ci95": [
+        -0.039,
+        -0.0315
+      ],
+      "partial_ic": -0.0265,
+      "partial_ic_ci95": [
+        -0.0306,
+        -0.0225
+      ]
+    },
+    "mid8": {
+      "n_bars": 397326,
+      "n_events": 698,
+      "ic": -0.116,
+      "ic_ci95": [
+        -0.1264,
+        -0.1059
+      ],
+      "partial_ic": -0.0703,
+      "partial_ic_ci95": [
+        -0.0789,
+        -0.0622
+      ]
+    },
+    "mid24": {
+      "n_bars": 397326,
+      "n_events": 698,
+      "ic": -0.2016,
+      "ic_ci95": [
+        -0.2205,
+        -0.1835
+      ],
+      "partial_ic": -0.1194,
+      "partial_ic_ci95": [
+        -0.1331,
+        -0.106
+      ]
+    },
+    "fwd24_controlling_log_hours": {
+      "n_bars": 397326,
+      "n_events": 698,
+      "ic": -0.2163,
+      "ic_ci95": [
+        -0.2351,
+        -0.1977
+      ],
+      "partial_ic": -0.1286,
+      "partial_ic_ci95": [
+        -0.1408,
+        -0.1171
+      ]
+    },
+    "fwd24_without_settling_bars": {
+      "n_bars": 377855,
+      "n_events": 682,
+      "ic": -0.2346,
+      "ic_ci95": [
+        -0.2525,
+        -0.2169
+      ],
+      "partial_ic": -0.1326,
+      "partial_ic_ci95": [
+        -0.1465,
+        -0.1185
+      ]
+    },
+    "n_markets": 861,
+    "spearman_with_feature": {
+      "close": 0.822,
+      "p_var": 0.826,
+      "r1": 0.026,
+      "r8": 0.06,
+      "r32": 0.094,
+      "r168": 0.22,
+      "life_left": 0.134,
+      "log_hours": -0.001
+    },
+    "feature_mean_sd": [
+      0.01,
+      0.0343
+    ],
+    "half_spread_quartiles": [
+      0.002,
+      0.005,
+      0.01
+    ],
+    "share_of_bars_settling_within_24": 0.049,
+    "by_level": {
+      "(-0.001, 0.005]": {
+        "n": 217192,
+        "n_events": 646,
+        "mean": 0.00075,
+        "ci95": [
+          0.00016,
+          0.00143
+        ],
+        "mean_feature": 0.0019,
+        "share_up_over_0.2": 0.0024,
+        "share_down_over_0.2": 0.0001
+      },
+      "(0.005, 0.02]": {
+        "n": 139329,
+        "n_events": 607,
+        "mean": -0.00118,
+        "ci95": [
+          -0.00355,
+          0.0015
+        ],
+        "mean_feature": 0.0104,
+        "share_up_over_0.2": 0.028,
+        "share_down_over_0.2": 0.0123
+      },
+      "(0.02, 0.05]": {
+        "n": 32226,
+        "n_events": 364,
+        "mean": -0.00715,
+        "ci95": [
+          -0.01439,
+          0.00039
+        ],
+        "mean_feature": 0.0296,
+        "share_up_over_0.2": 0.0613,
+        "share_down_over_0.2": 0.0498
+      },
+      "(0.05, 0.15]": {
+        "n": 7206,
+        "n_events": 187,
+        "mean": -0.00221,
+        "ci95": [
+          -0.02366,
+          0.02046
+        ],
+        "mean_feature": 0.0743,
+        "share_up_over_0.2": 0.1103,
+        "share_down_over_0.2": 0.0933
+      },
+      "(0.15, 1.0]": {
+        "n": 1373,
+        "n_events": 71,
+        "mean": 0.01873,
+        "ci95": [
+          -0.03234,
+          0.05928
+        ],
+        "mean_feature": 0.4528,
+        "share_up_over_0.2": 0.1515,
+        "share_down_over_0.2": 0.1304
+      }
+    }
+  },
+  "val": {
+    "fwd1": {
+      "n_bars": 73983,
+      "n_events": 135,
+      "ic": -0.0277,
+      "ic_ci95": [
+        -0.0381,
+        -0.0158
+      ],
+      "partial_ic": -0.0217,
+      "partial_ic_ci95": [
+        -0.0304,
+        -0.012
+      ]
+    },
+    "fwd8": {
+      "n_bars": 73983,
+      "n_events": 135,
+      "ic": -0.1054,
+      "ic_ci95": [
+        -0.1303,
+        -0.0779
+      ],
+      "partial_ic": -0.091,
+      "partial_ic_ci95": [
+        -0.1134,
+        -0.0683
+      ]
+    },
+    "fwd24": {
+      "n_bars": 73983,
+      "n_events": 135,
+      "ic": -0.1699,
+      "ic_ci95": [
+        -0.2143,
+        -0.1226
+      ],
+      "partial_ic": -0.1331,
+      "partial_ic_ci95": [
+        -0.17,
+        -0.0953
+      ]
+    },
+    "mid1": {
+      "n_bars": 73983,
+      "n_events": 135,
+      "ic": -0.0198,
+      "ic_ci95": [
+        -0.0305,
+        -0.0098
+      ],
+      "partial_ic": -0.0185,
+      "partial_ic_ci95": [
+        -0.0273,
+        -0.0091
+      ]
+    },
+    "mid8": {
+      "n_bars": 73983,
+      "n_events": 135,
+      "ic": -0.0943,
+      "ic_ci95": [
+        -0.1184,
+        -0.0673
+      ],
+      "partial_ic": -0.0761,
+      "partial_ic_ci95": [
+        -0.0985,
+        -0.0534
+      ]
+    },
+    "mid24": {
+      "n_bars": 73983,
+      "n_events": 135,
+      "ic": -0.1609,
+      "ic_ci95": [
+        -0.2032,
+        -0.115
+      ],
+      "partial_ic": -0.1219,
+      "partial_ic_ci95": [
+        -0.1587,
+        -0.0846
+      ]
+    },
+    "fwd24_controlling_log_hours": {
+      "n_bars": 73983,
+      "n_events": 135,
+      "ic": -0.1699,
+      "ic_ci95": [
+        -0.2143,
+        -0.1226
+      ],
+      "partial_ic": -0.1591,
+      "partial_ic_ci95": [
+        -0.1942,
+        -0.1188
+      ]
+    },
+    "fwd24_without_settling_bars": {
+      "n_bars": 68400,
+      "n_events": 126,
+      "ic": -0.1977,
+      "ic_ci95": [
+        -0.2388,
+        -0.1485
+      ],
+      "partial_ic": -0.1283,
+      "partial_ic_ci95": [
+        -0.1686,
+        -0.0828
+      ]
+    },
+    "n_markets": 253,
+    "spearman_with_feature": {
+      "close": 0.798,
+      "p_var": 0.791,
+      "r1": 0.033,
+      "r8": 0.079,
+      "r32": 0.128,
+      "r168": 0.238,
+      "life_left": 0.032,
+      "log_hours": -0.187
+    },
+    "feature_mean_sd": [
+      0.0202,
+      0.0705
+    ],
+    "half_spread_quartiles": [
+      0.002,
+      0.005,
+      0.01
+    ],
+    "share_of_bars_settling_within_24": 0.0755,
+    "by_level": {
+      "(-0.001, 0.005]": {
+        "n": 29663,
+        "n_events": 111,
+        "mean": 0.00042,
+        "ci95": [
+          -0.00117,
+          0.00325
+        ],
+        "mean_feature": 0.0019,
+        "share_up_over_0.2": 0.002,
+        "share_down_over_0.2": 0.0004
+      },
+      "(0.005, 0.02]": {
+        "n": 28176,
+        "n_events": 123,
+        "mean": -0.00038,
+        "ci95": [
+          -0.005,
+          0.00415
+        ],
+        "mean_feature": 0.0111,
+        "share_up_over_0.2": 0.0269,
+        "share_down_over_0.2": 0.012
+      },
+      "(0.02, 0.05]": {
+        "n": 11538,
+        "n_events": 103,
+        "mean": -0.00013,
+        "ci95": [
+          -0.02513,
+          0.02094
+        ],
+        "mean_feature": 0.0302,
+        "share_up_over_0.2": 0.0569,
+        "share_down_over_0.2": 0.04
+      },
+      "(0.05, 0.15]": {
+        "n": 3563,
+        "n_events": 70,
+        "mean": 0.0269,
+        "ci95": [
+          -0.01128,
+          0.0767
+        ],
+        "mean_feature": 0.0752,
+        "share_up_over_0.2": 0.128,
+        "share_down_over_0.2": 0.0853
+      },
+      "(0.15, 1.0]": {
+        "n": 1043,
+        "n_events": 37,
+        "mean": -0.00042,
+        "ci95": [
+          -0.08418,
+          0.06935
+        ],
+        "mean_feature": 0.4904,
+        "share_up_over_0.2": 0.1055,
+        "share_down_over_0.2": 0.1755
+      }
+    }
+  },
+  "edge_check_val": {
+    "controls": {
+      "r2_val": 0.0,
+      "yes_only": {
+        "n": 895,
+        "n_events": 90,
+        "mean": 0.00674,
+        "ci95": [
+          -0.00753,
+          0.0275
+        ]
+      },
+      "yes_or_no": {
+        "n": 2387,
+        "n_events": 130,
+        "mean": 0.00333,
+        "ci95": [
+          -0.0259,
+          0.02824
+        ]
+      }
+    },
+    "with_feature": {
+      "r2_val": 0.00042,
+      "yes_only": {
+        "n": 1300,
+        "n_events": 95,
+        "mean": -0.00156,
+        "ci95": [
+          -0.04273,
+          0.0352
+        ]
+      },
+      "yes_or_no": {
+        "n": 2652,
+        "n_events": 130,
+        "mean": 0.00635,
+        "ci95": [
+          -0.02054,
+          0.03128
+        ]
+      }
+    }
+  }
+}
