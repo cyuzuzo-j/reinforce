@@ -1,0 +1,6 @@
+Candidate seed 2, market 5220229 (Billboard Hot 100 #1, "Patient Zero"), half-spread 0.5 cents.
+Bought at 0.009009 in the bar of 2026-10-05 14:00 UTC (open 0.004). Three trades printed at
+0.004, in total 98.03 tokens for 0.39 USD. The next prints in the bar were 0.059 to 0.25.
+Sold at 0.815184 in the bar of 16:00 UTC. Return of the market: +8948.55 %.
+Mean return gap, all 517 markets:           +3.87 pp [-0.66, 11.70]
+Mean return gap without this market (post hoc): +0.43 pp [-0.97, 1.76]
