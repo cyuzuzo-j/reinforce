@@ -195,6 +195,8 @@ class MarketLoader:
         )
         mask &= df["closed"].astype(bool)
         mask &= df["end_date"].notna()
+        if "tradable" in df.columns:  # other rows only supply quotes to their siblings
+            mask &= df["tradable"].astype(bool)
         eligible = df.loc[mask, "market_id"].astype(str).tolist()
         # Additional bar-count gating happens lazily in load_trades+build_bars callers
         # because it requires the actual trade history.
@@ -211,6 +213,29 @@ class MarketLoader:
             return df
         df["datetime"] = pd.to_datetime(df["datetime"], utc=True)
         return df
+
+    def load_siblings(self, market_id: str) -> list[tuple[pd.Timestamp, pd.DataFrame]] | None:
+        """(creation time, trades) of the other outcomes of a ``neg_risk`` event.
+
+        None if the metadata cannot tell. Outcomes and later status are not used, so a
+        sibling that never traded is included with an empty frame.
+        """
+        df = self._markets
+        if not {"event_id", "neg_risk", "created_at"} <= set(df.columns):
+            return None
+        own = df.loc[df["market_id"] == str(market_id)].iloc[0]
+        if not own["neg_risk"]:
+            return []
+        same = df[(df["event_id"] == own["event_id"]) & (df["market_id"] != str(market_id))]
+        trades = self._con.execute(
+            "SELECT market_id, datetime, price FROM read_parquet(?, file_row_number = true) "
+            "WHERE market_id IN (SELECT unnest(?)) ORDER BY datetime, file_row_number",
+            [str(self.quant_path), same["market_id"].tolist()],
+        ).fetch_df()
+        trades["datetime"] = pd.to_datetime(trades["datetime"], utc=True)
+        created = pd.to_datetime(same["created_at"], utc=True)
+        return [(c, trades[trades["market_id"] == m])
+                for m, c in zip(same["market_id"], created, strict=True)]
 
     def trade_span(self, market_id: str) -> tuple[pd.Timestamp, pd.Timestamp]:
         """(first, last) trade time, including any trades after ``end_date``."""

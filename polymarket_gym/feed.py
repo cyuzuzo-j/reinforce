@@ -8,6 +8,7 @@ import pandas as pd
 
 from polymarket_gym.config import EnvConfig
 from polymarket_gym.data import MarketLoader, build_bars
+from polymarket_gym.event_book import event_columns
 
 
 @dataclass(frozen=True)
@@ -22,6 +23,9 @@ class Bar:
     n_trades: int
     hl_range: float
     rv: float
+    # Sibling quotes of the same event, see ``event_book``. NaN age: no event information.
+    event_sum_others: float = float("nan")
+    event_age: float = float("nan")
 
 
 @dataclass(frozen=True)
@@ -60,6 +64,8 @@ def _bars_df_to_list(df: pd.DataFrame) -> list[Bar]:
             n_trades=int(row.n_trades),
             hl_range=float(row.hl_range),
             rv=float(row.rv),
+            event_sum_others=float(getattr(row, "event_sum_others", np.nan)),
+            event_age=float(getattr(row, "event_age", np.nan)),
         )
         for ts, row in df.iterrows()
     ]
@@ -104,6 +110,10 @@ class HistoricalFeed:
                 f"need >= {self._cfg.min_bars_per_episode}"
             )
 
+        siblings = self._loader.load_siblings(market_id)
+        if siblings is not None:
+            bars_df = bars_df.join(
+                event_columns(bars_df.index, self._cfg.bar_size, trades, siblings))
         self._bars = _bars_df_to_list(bars_df)
         self._cursor = self._cfg.lookback
         self._meta = MarketMeta(

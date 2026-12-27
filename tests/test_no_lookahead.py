@@ -73,6 +73,8 @@ def history() -> pd.DataFrame:
             "n_trades": rng.integers(0, 12, n),
             "hl_range": 2 * half,
             "rv": half,
+            "event_sum_others": 0.9 - close,
+            "event_age": rng.integers(0, 40, n).astype(float),
         },
         index=idx,
     )
