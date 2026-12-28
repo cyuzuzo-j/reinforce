@@ -49,6 +49,12 @@ The hypothesis came from yesterday's dev (2025-12 to 2026-03) and test (2026-10 
 events, so neither is used again. Dev and test cannot overlap in time.
 `chronological_split` (`--eval-frac 0.2`) also purges train markets that overlap validation.
 
+**Amended before any feature result was read:** the first download kept only 301 dev events,
+because the snapshot stores the last quote (`0.0005/0.9995`) instead of the payoff for most
+markets that ended from mid-April to July 2026, and the sampler asked for exactly 0/1. Closed
+markets within 1 cent of a payoff are now snapped to it. Among events snapped this way, 99.5
+to 99.9 % have exactly one YES in each of those months, like the untouched ones.
+
 **Gate, on validation only.** Target: value 24 bars later (payoff if ended) minus the next open,
 on bars whose next bar trades. Intervals are 95 % and resample events.
 - Slope in means on the feature, with yesterday's controls plus `event_sum_gap`.

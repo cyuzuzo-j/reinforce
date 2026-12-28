@@ -48,6 +48,17 @@ def event_markets(path: str, start: str, end: str) -> pd.DataFrame:
     return df
 
 
+def settle(raw: pd.Series, closed: pd.Series) -> pd.Series:
+    """Snap the final quotes of closed markets to a 0/1 payoff if they are within 1 cent of it.
+
+    For most markets that ended from mid-April to July 2026 the snapshot stores the last
+    quote, such as 0.0005/0.9995, and not the payoff. An exact match would drop them.
+    """
+    yes = raw.str.extract(r"([0-9.]+)", expand=False).astype(float)
+    done = closed.astype(bool)
+    return raw.mask(done & (yes >= 0.99), "[1, 0]").mask(done & (yes <= 0.01), "[0, 1]")
+
+
 def download(markets: pd.DataFrame, start: str, end: str) -> pd.DataFrame:
     """Trades up to each scheduled end, plus the last trade after it (needed for purging)."""
     path = f"datasets/{REPO_ID}@v{RELEASE}/{RELEASE}/quant.parquet"
@@ -94,11 +105,11 @@ def main() -> int:
     path = hf_hub_download(REPO_ID, f"{RELEASE}/markets.parquet", repo_type="dataset",
                            revision=f"v{RELEASE}")
     markets = event_markets(path, start, end)
+    markets["outcome_prices"] = settle(markets["outcome_prices"], markets["closed"])
     drawn = markets.sample(frac=1.0, random_state=0).drop_duplicates("event_id")
     logger.info("%s: %d events, %d markets", a.split, len(drawn), len(markets))
     trades = download(markets, start, end)
-    prices = drawn["outcome_prices"].str.replace(r"['\" ]", "", regex=True)
-    clean = drawn[prices.isin(["[1,0]", "[0,1]"]) & (drawn["closed"] == 1)]
+    clean = drawn[drawn["outcome_prices"].isin(["[1, 0]", "[0, 1]"]) & (drawn["closed"] == 1)]
     logger.info("%d of %d drawn markets have a clean 0/1 payoff", len(clean), len(drawn))
     args = sampler_args(["--n-markets", str(n_events), "--min-early-trades", "20"])
     keep = select(clean, trades, args)
