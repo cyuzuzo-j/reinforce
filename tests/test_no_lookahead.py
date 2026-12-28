@@ -75,6 +75,7 @@ def history() -> pd.DataFrame:
             "rv": half,
             "event_sum_others": 0.9 - close,
             "event_age": rng.integers(0, 40, n).astype(float),
+            "event_move": np.where(np.arange(n) % 3 == 0, 0.0, rng.normal(0, 0.05, n)),
         },
         index=idx,
     )

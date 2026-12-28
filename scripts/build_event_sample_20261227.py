@@ -24,7 +24,8 @@ from huggingface_hub import HfFileSystem, hf_hub_download
 
 logger = logging.getLogger("build_event_sample")
 RELEASE = "2026-12-24"
-SPLITS = {"dev": ("2025-12-01", "2026-03-31", 900), "test": ("2026-10-01", "2026-12-22", 600)}
+SPLITS = {"dev": ("2025-12-01", "2026-03-31", 900), "test": ("2026-10-01", "2026-12-22", 600),
+          "dev28": ("2026-03-01", "2026-06-30", 900), "test28": ("2026-07-01", "2026-09-30", 600)}
 SCORED = Path("docs/daily_plans/results_20261227/scored_before.txt")
 
 
@@ -60,7 +61,8 @@ def download(markets: pd.DataFrame, start: str, end: str) -> pd.DataFrame:
         t = local.file.read_row_group(i, columns=COLUMNS)
         df = t.filter(pc.is_in(t["market_id"].cast(pa.string()), value_set=wanted)).to_pandas()
         df["market_id"] = df["market_id"].astype(str)
-        late = df["timestamp"] > df["market_id"].map(ends)
+        # astype: a row group without any wanted market maps to an empty string column
+        late = df["timestamp"] > df["market_id"].map(ends).astype(float)
         last = df[late].sort_values("timestamp").groupby("market_id").tail(1)
         return pd.concat([df[~late], last])
 

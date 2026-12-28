@@ -114,6 +114,7 @@ def _history_to_df(history: list[Bar]) -> pd.DataFrame:
             "rv": [b.rv for b in history],
             "event_sum_others": [b.event_sum_others for b in history],
             "event_age": [b.event_age for b in history],
+            "event_move": [b.event_move for b in history],
         },
         index=pd.Index([b.ts for b in history], name="ts"),
     )

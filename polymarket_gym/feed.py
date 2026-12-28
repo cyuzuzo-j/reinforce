@@ -26,6 +26,7 @@ class Bar:
     # Sibling quotes of the same event, see ``event_book``. NaN age: no event information.
     event_sum_others: float = float("nan")
     event_age: float = float("nan")
+    event_move: float = float("nan")
 
 
 @dataclass(frozen=True)
@@ -66,6 +67,7 @@ def _bars_df_to_list(df: pd.DataFrame) -> list[Bar]:
             rv=float(row.rv),
             event_sum_others=float(getattr(row, "event_sum_others", np.nan)),
             event_age=float(getattr(row, "event_age", np.nan)),
+            event_move=float(getattr(row, "event_move", np.nan)),
         )
         for ts, row in df.iterrows()
     ]
