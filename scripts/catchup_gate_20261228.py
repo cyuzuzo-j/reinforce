@@ -53,6 +53,7 @@ def market_frame(job: tuple) -> pd.DataFrame:
     out["life_left"] = np.clip((end - closes) / (end - bars.index[0]), 0, 1)
     out["event_sum_gap"] = EventSumGap().compute(bars)
     out[NAME] = SiblingCatchup().compute(bars)
+    out["others"] = bars["event_sum_others"]
     out["idle"] = bars["n_trades"] == 0
     entry = bars["open"].shift(-1)
     out["entry"], out["fillable"] = entry, bars["n_trades"].shift(-1) > 0

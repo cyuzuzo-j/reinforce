@@ -39,6 +39,21 @@ def tail(g: pd.DataFrame) -> dict:
     }
 
 
+def who_moves(df: pd.DataFrame) -> dict:
+    """Last-print changes over 24 bars after |feature| > 2 cents, signed so that + is catch-up.
+
+    Added after the test was scored, to explain the result. No choice depends on it.
+    """
+    now = df[["close", "others"]]
+    change = df.groupby("market")[["close", "others"]].shift(-24) - now
+    use = (df[NAME].abs() > 0.02) & change.notna().all(axis=1)
+    sign = np.sign(df.loc[use, NAME])
+    return {"n": int(use.sum()),
+            "mean_size_of_sibling_move": round(float(df.loc[use, NAME].abs().mean()), 4),
+            "own_price_catches_up": round(float((change.loc[use, "close"] * sign).mean()), 4),
+            "siblings_move_back": round(float((change.loc[use, "others"] * sign).mean()), 4)}
+
+
 def risk(root: Path) -> dict:
     df = frame(root)
     x = np.column_stack([np.ones(len(df)), df[CONTROLS]])
@@ -57,6 +72,7 @@ def risk(root: Path) -> dict:
         "share_fillable_all": round(float(df["fillable"].mean()), 4),
         "r2_on_controls": round(float(1 - ((y - fit) ** 2).sum() / ((y - y.mean()) ** 2).sum()), 4),
         "spearman": df[[NAME, *CONTROLS]].corr("spearman")[NAME].drop(NAME).round(3).to_dict(),
+        "who_moves_next": who_moves(df),
         "after": {k: tail(g) for k, g in groups.items()},
     }
 
