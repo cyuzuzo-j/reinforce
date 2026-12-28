@@ -16,7 +16,14 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from gap_gate_20261227 import CONTROLS as OLD_CONTROLS
-from gap_gate_20261227 import HORIZONS, ROUND_TRIP, draws, fair_targets, half_spread, mean_ci
+from gap_gate_20261227 import (
+    HORIZONS,
+    ROUND_TRIP,
+    draws,
+    fair_targets,
+    half_spread,
+    mean_ci,
+)
 
 from polymarket_gym.config import EnvConfig
 from polymarket_gym.data import MarketLoader, build_bars
