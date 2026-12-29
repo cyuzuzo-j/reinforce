@@ -1,0 +1,118 @@
+{
+  "dev29": {
+    "n_markets": 913,
+    "n_bars": 102231,
+    "feature_mean": 0.00323,
+    "feature_sd": 0.17197,
+    "share_exactly_0": 0.4655,
+    "share_above_0.1": 0.1315,
+    "share_fillable_all": 0.3419,
+    "r2_on_controls": 0.2289,
+    "spearman": {
+      "close": 0.101,
+      "p_var": 0.044,
+      "r1": 0.035,
+      "r8": 0.114,
+      "r32": 0.195,
+      "r168": 0.124,
+      "life_left": 0.015,
+      "taker_imbalance": 0.416
+    },
+    "wallets": {
+      "median_share_of_largest_wallet": 0.2423,
+      "volume_share_of_wallets_in_10pct_of_markets": 0.1158
+    },
+    "after": {
+      "above_0.3": {
+        "n": 2517,
+        "n_markets": 245,
+        "mean_fwd24": 0.0,
+        "share_falls_over_20c": 0.0783,
+        "share_rises_over_20c": 0.0751,
+        "median_usd_in_fill_bar": 89.8
+      },
+      "above_0.1": {
+        "n": 7144,
+        "n_markets": 449,
+        "mean_fwd24": 0.0091,
+        "share_falls_over_20c": 0.0796,
+        "share_rises_over_20c": 0.0955,
+        "median_usd_in_fill_bar": 99.7
+      },
+      "within_0.02": {
+        "n": 11572,
+        "n_markets": 692,
+        "mean_fwd24": 0.0073,
+        "share_falls_over_20c": 0.0847,
+        "share_rises_over_20c": 0.0932,
+        "median_usd_in_fill_bar": 34.7
+      },
+      "below_-0.3": {
+        "n": 2085,
+        "n_markets": 223,
+        "mean_fwd24": -0.0131,
+        "share_falls_over_20c": 0.0806,
+        "share_rises_over_20c": 0.0585,
+        "median_usd_in_fill_bar": 43.4
+      }
+    }
+  },
+  "test29": {
+    "n_markets": 423,
+    "n_bars": 40592,
+    "feature_mean": 0.01447,
+    "feature_sd": 0.16778,
+    "share_exactly_0": 0.5095,
+    "share_above_0.1": 0.1366,
+    "share_fillable_all": 0.2517,
+    "r2_on_controls": 0.2555,
+    "spearman": {
+      "close": 0.048,
+      "p_var": 0.01,
+      "r1": 0.028,
+      "r8": 0.08,
+      "r32": 0.15,
+      "r168": 0.051,
+      "life_left": -0.052,
+      "taker_imbalance": 0.438
+    },
+    "wallets": {
+      "median_share_of_largest_wallet": 0.2449,
+      "volume_share_of_wallets_in_10pct_of_markets": 0.1322
+    },
+    "after": {
+      "above_0.3": {
+        "n": 1063,
+        "n_markets": 106,
+        "mean_fwd24": 0.0003,
+        "share_falls_over_20c": 0.0884,
+        "share_rises_over_20c": 0.0865,
+        "median_usd_in_fill_bar": 48.9
+      },
+      "above_0.1": {
+        "n": 2526,
+        "n_markets": 189,
+        "mean_fwd24": -0.0144,
+        "share_falls_over_20c": 0.1097,
+        "share_rises_over_20c": 0.0926,
+        "median_usd_in_fill_bar": 72.5
+      },
+      "within_0.02": {
+        "n": 3183,
+        "n_markets": 300,
+        "mean_fwd24": 0.0202,
+        "share_falls_over_20c": 0.0751,
+        "share_rises_over_20c": 0.1147,
+        "median_usd_in_fill_bar": 20.2
+      },
+      "below_-0.3": {
+        "n": 528,
+        "n_markets": 90,
+        "mean_fwd24": 0.0171,
+        "share_falls_over_20c": 0.1193,
+        "share_rises_over_20c": 0.1667,
+        "median_usd_in_fill_bar": 111.2
+      }
+    }
+  }
+}

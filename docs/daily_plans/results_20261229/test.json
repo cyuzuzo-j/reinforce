@@ -1,0 +1,327 @@
+{
+  "split": "test",
+  "min_fill_usd": 0.0,
+  "n_markets": 423,
+  "n_events": 423,
+  "runs": {
+    "base_s0": {
+      "mean_ret": 0.0014,
+      "mean_ret_ci95": [
+        -0.0075,
+        0.0097
+      ],
+      "median_ret": 0.0,
+      "sd_ret": 0.0896,
+      "sharpe_markets": 0.0159,
+      "sharpe_daily_ann": 0.688,
+      "share_traded": 0.045,
+      "fills": 0.05,
+      "exposure": 0.024,
+      "share_lost_over_90pct": 0.005,
+      "total_pnl": 0.603,
+      "pnl_entry_below_5c": 0.0
+    },
+    "base_s1": {
+      "mean_ret": 0.0435,
+      "mean_ret_ci95": [
+        -0.0094,
+        0.1001
+      ],
+      "median_ret": 0.0,
+      "sd_ret": 0.5737,
+      "sharpe_markets": 0.0758,
+      "sharpe_daily_ann": 3.18,
+      "share_traded": 0.574,
+      "fills": 0.76,
+      "exposure": 0.413,
+      "share_lost_over_90pct": 0.137,
+      "total_pnl": 18.399,
+      "pnl_entry_below_5c": -2.0
+    },
+    "base_s2": {
+      "mean_ret": 0.0675,
+      "mean_ret_ci95": [
+        -0.0363,
+        0.2011
+      ],
+      "median_ret": 0.0,
+      "sd_ret": 1.2759,
+      "sharpe_markets": 0.0529,
+      "sharpe_daily_ann": 2.201,
+      "share_traded": 0.714,
+      "fills": 1.17,
+      "exposure": 0.495,
+      "share_lost_over_90pct": 0.206,
+      "total_pnl": 28.567,
+      "pnl_entry_below_5c": 13.627
+    },
+    "base_s3": {
+      "mean_ret": 0.0008,
+      "mean_ret_ci95": [
+        -0.0237,
+        0.0261
+      ],
+      "median_ret": 0.0,
+      "sd_ret": 0.2588,
+      "sharpe_markets": 0.0032,
+      "sharpe_daily_ann": 0.115,
+      "share_traded": 0.251,
+      "fills": 0.29,
+      "exposure": 0.155,
+      "share_lost_over_90pct": 0.04,
+      "total_pnl": 0.348,
+      "pnl_entry_below_5c": 0.0
+    },
+    "base_s4": {
+      "mean_ret": 0.0,
+      "mean_ret_ci95": [
+        0.0,
+        0.0
+      ],
+      "median_ret": 0.0,
+      "sd_ret": 0.0,
+      "sharpe_markets": 0.0,
+      "sharpe_daily_ann": 0.0,
+      "share_traded": 0.0,
+      "fills": 0.0,
+      "exposure": 0.0,
+      "share_lost_over_90pct": 0.0,
+      "total_pnl": 0.0,
+      "pnl_entry_below_5c": 0.0
+    },
+    "cand_s0": {
+      "mean_ret": 0.0025,
+      "mean_ret_ci95": [
+        -0.0004,
+        0.0081
+      ],
+      "median_ret": 0.0,
+      "sd_ret": 0.0558,
+      "sharpe_markets": 0.0447,
+      "sharpe_daily_ann": 1.026,
+      "share_traded": 0.038,
+      "fills": 0.06,
+      "exposure": 0.011,
+      "share_lost_over_90pct": 0.0,
+      "total_pnl": 1.056,
+      "pnl_entry_below_5c": 0.0
+    },
+    "cand_s1": {
+      "mean_ret": 0.0551,
+      "mean_ret_ci95": [
+        -0.0543,
+        0.1742
+      ],
+      "median_ret": 0.0,
+      "sd_ret": 1.2268,
+      "sharpe_markets": 0.0449,
+      "sharpe_daily_ann": 1.767,
+      "share_traded": 0.785,
+      "fills": 0.92,
+      "exposure": 0.542,
+      "share_lost_over_90pct": 0.305,
+      "total_pnl": 23.306,
+      "pnl_entry_below_5c": -17.562
+    },
+    "cand_s2": {
+      "mean_ret": -0.004,
+      "mean_ret_ci95": [
+        -0.0145,
+        0.0049
+      ],
+      "median_ret": 0.0,
+      "sd_ret": 0.1017,
+      "sharpe_markets": -0.0389,
+      "sharpe_daily_ann": -1.305,
+      "share_traded": 0.13,
+      "fills": 0.22,
+      "exposure": 0.037,
+      "share_lost_over_90pct": 0.009,
+      "total_pnl": -1.673,
+      "pnl_entry_below_5c": -1.0
+    },
+    "cand_s3": {
+      "mean_ret": -0.0305,
+      "mean_ret_ci95": [
+        -0.1012,
+        0.0506
+      ],
+      "median_ret": 0.0,
+      "sd_ret": 0.8098,
+      "sharpe_markets": -0.0377,
+      "sharpe_daily_ann": -0.988,
+      "share_traded": 0.608,
+      "fills": 1.51,
+      "exposure": 0.304,
+      "share_lost_over_90pct": 0.187,
+      "total_pnl": -12.91,
+      "pnl_entry_below_5c": -15.81
+    },
+    "cand_s4": {
+      "mean_ret": 0.0005,
+      "mean_ret_ci95": [
+        -0.0095,
+        0.0108
+      ],
+      "median_ret": 0.0,
+      "sd_ret": 0.1036,
+      "sharpe_markets": 0.0052,
+      "sharpe_daily_ann": 0.177,
+      "share_traded": 0.113,
+      "fills": 0.25,
+      "exposure": 0.016,
+      "share_lost_over_90pct": 0.005,
+      "total_pnl": 0.229,
+      "pnl_entry_below_5c": 0.0
+    },
+    "hold_s0": {
+      "mean_ret": 0.0412,
+      "mean_ret_ci95": [
+        -0.117,
+        0.2196
+      ],
+      "median_ret": -0.001,
+      "sd_ret": 1.7939,
+      "sharpe_markets": 0.023,
+      "sharpe_daily_ann": 0.958,
+      "share_traded": 1.0,
+      "fills": 1.0,
+      "exposure": 0.818,
+      "share_lost_over_90pct": 0.466,
+      "total_pnl": 17.442,
+      "pnl_entry_below_5c": -53.0
+    },
+    "random_s0": {
+      "mean_ret": -0.1194,
+      "mean_ret_ci95": [
+        -0.23,
+        0.0156
+      ],
+      "median_ret": -0.0179,
+      "sd_ret": 1.3066,
+      "sharpe_markets": -0.0914,
+      "sharpe_daily_ann": -3.229,
+      "share_traded": 0.839,
+      "fills": 7.9,
+      "exposure": 0.372,
+      "share_lost_over_90pct": 0.305,
+      "total_pnl": -50.51,
+      "pnl_entry_below_5c": -40.588
+    },
+    "random_s1": {
+      "mean_ret": -0.1738,
+      "mean_ret_ci95": [
+        -0.2471,
+        -0.0962
+      ],
+      "median_ret": -0.0182,
+      "sd_ret": 0.8142,
+      "sharpe_markets": -0.2134,
+      "sharpe_daily_ann": -8.965,
+      "share_traded": 0.827,
+      "fills": 7.82,
+      "exposure": 0.352,
+      "share_lost_over_90pct": 0.305,
+      "total_pnl": -73.506,
+      "pnl_entry_below_5c": -47.848
+    },
+    "random_s2": {
+      "mean_ret": -0.0742,
+      "mean_ret_ci95": [
+        -0.2046,
+        0.0822
+      ],
+      "median_ret": -0.0313,
+      "sd_ret": 1.4804,
+      "sharpe_markets": -0.0501,
+      "sharpe_daily_ann": -2.312,
+      "share_traded": 0.868,
+      "fills": 7.87,
+      "exposure": 0.361,
+      "share_lost_over_90pct": 0.338,
+      "total_pnl": -31.387,
+      "pnl_entry_below_5c": -59.304
+    },
+    "random_s3": {
+      "mean_ret": -0.1872,
+      "mean_ret_ci95": [
+        -0.2785,
+        -0.0773
+      ],
+      "median_ret": -0.0345,
+      "sd_ret": 1.0481,
+      "sharpe_markets": -0.1786,
+      "sharpe_daily_ann": -5.507,
+      "share_traded": 0.849,
+      "fills": 7.95,
+      "exposure": 0.356,
+      "share_lost_over_90pct": 0.31,
+      "total_pnl": -79.166,
+      "pnl_entry_below_5c": -46.874
+    },
+    "random_s4": {
+      "mean_ret": -0.1926,
+      "mean_ret_ci95": [
+        -0.2675,
+        -0.1094
+      ],
+      "median_ret": -0.0281,
+      "sd_ret": 0.8347,
+      "sharpe_markets": -0.2307,
+      "sharpe_daily_ann": -7.838,
+      "share_traded": 0.846,
+      "fills": 7.79,
+      "exposure": 0.351,
+      "share_lost_over_90pct": 0.31,
+      "total_pnl": -81.458,
+      "pnl_entry_below_5c": -60.605
+    }
+  },
+  "cand_minus_base_mean_ret": [
+    -0.0179,
+    [
+      -0.0474,
+      0.011
+    ]
+  ],
+  "cand_minus_base_mean_ret_without_5_largest_gaps": -0.0219,
+  "cand_minus_base_sharpe_markets": [
+    -0.0259,
+    [
+      -0.0986,
+      0.0243
+    ]
+  ],
+  "mean_ret_gap_by_seed": [
+    0.0011,
+    0.0116,
+    -0.0715,
+    -0.0313,
+    0.0005
+  ],
+  "mean_ret_gap_seed_se": 0.0152,
+  "sharpe_gap_by_seed": [
+    0.0288,
+    -0.0309,
+    -0.0918,
+    -0.0409,
+    0.0052
+  ],
+  "rule3_wins": 0,
+  "base_seeds_trading_in_20pct": 3,
+  "cand_seeds_trading_in_20pct": 2,
+  "cand_minus_base_sharpe_daily_ann": [
+    -1.101,
+    [
+      -2.5502,
+      0.5097
+    ]
+  ],
+  "largest_market_gaps": {
+    "6947982": -2.1726,
+    "7525938": 1.9246,
+    "6322720": 1.9032,
+    "6281191": -1.8465,
+    "7515206": 1.7531
+  }
+}
