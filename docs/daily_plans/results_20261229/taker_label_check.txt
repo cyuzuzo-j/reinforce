@@ -1,0 +1,12 @@
+One row group of trades.parquet (release 2026-12-24, group 1000, July 2026) against the taker's own
+order event in orderfilled.parquet, joined on transaction hash and wallet: 31,935 fills.
+
+nonusdc_side taker_direction | taker's own order: BUY   SELL
+token1       BUY             |                    725    171
+token1       SELL            |                  12022   2225
+token2       BUY             |                    946    154
+token2       SELL            |                  13839   1853
+
+taker_direction disagrees with the taker's own order in 82.0 % of these fills. When a taker buys YES and
+the match mints a new pair, the table records "taker sells NO". The YES-view `side` in quant.parquet
+is not affected, but opening flow cannot be told from closing flow with trades.parquet.
