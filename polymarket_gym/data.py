@@ -9,6 +9,7 @@ from typing import Any, Iterable
 import duckdb
 import numpy as np
 import pandas as pd
+import pyarrow.parquet as pq
 
 from polymarket_gym.config import EnvConfig
 
@@ -156,6 +157,8 @@ class MarketLoader:
         self.quant_path = Path(quant_path)
         self._con = duckdb.connect()
         self._markets = self._load_markets()
+        names = pq.read_schema(self.quant_path).names
+        self._optional = [c for c in ("side", "taker") if c in names]
         self._trade_spans: dict[str, tuple[pd.Timestamp, pd.Timestamp]] | None = None
 
     def _load_markets(self) -> pd.DataFrame:
@@ -201,8 +204,9 @@ class MarketLoader:
         return eligible
 
     def load_trades(self, market_id: str) -> pd.DataFrame:
+        cols = ", ".join(["datetime", "price", "usd_amount", "token_amount", *self._optional])
         query = (
-            "SELECT datetime, price, usd_amount, token_amount "
+            f"SELECT {cols} "
             "FROM read_parquet(?, file_row_number = true) WHERE market_id = ? "
             "ORDER BY datetime, file_row_number"
         )
