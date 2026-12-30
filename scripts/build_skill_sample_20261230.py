@@ -21,8 +21,7 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
-from build_sample import REPO_ID, _overlapping_row_groups, select
-from build_sample import parse_args as sampler_args
+from build_sample import REPO_ID, _overlapping_row_groups
 from huggingface_hub import HfFileSystem, hf_hub_download
 
 from polymarket_gym.wallet_skill import (
@@ -88,6 +87,8 @@ def rated_markets(path: str) -> pd.DataFrame:
 
 def scan(sample_ids: list[str], rated_ids: list[str], raw: Path) -> None:
     """Write sample trades, monthly flows and last prices of every row group to ``raw``."""
+    if (raw / "complete").exists():
+        return
     path = f"datasets/{REPO_ID}@v{RELEASE}/{RELEASE}/quant.parquet"
     wanted, rated = pa.array(sample_ids, pa.string()), pa.array(rated_ids, pa.string())
     local = threading.local()
@@ -119,6 +120,8 @@ def scan(sample_ids: list[str], rated_ids: list[str], raw: Path) -> None:
         for n, _ in enumerate(pool.map(read, groups)):
             if n % 100 == 0:
                 logger.info("%d row groups done", n)
+    assert len(list(raw.glob("last_*.parquet"))) == len(groups), "row groups missing"
+    (raw / "complete").touch()
 
 
 def score_months(raw: Path, rated: pd.DataFrame, months: list[str]) -> tuple[pd.DataFrame, dict]:
@@ -144,6 +147,28 @@ def score_months(raw: Path, rated: pd.DataFrame, months: list[str]) -> tuple[pd.
     return pd.concat(labels), counts
 
 
+def select_fast(markets: pd.DataFrame, trades: pd.DataFrame, n_markets: int) -> list[str]:
+    """``build_sample.select`` with its default limits, without building every bar.
+
+    Bars run without gaps from the first trade to the last one before the scheduled end, so
+    their number follows from two timestamps.
+    """
+    ends = markets.set_index("market_id")["end_date"]
+    first = trades.groupby("market_id")["datetime"].min()
+    early = trades["datetime"] < trades["market_id"].map(first) + pd.Timedelta("32h")
+    counts = trades.loc[early].groupby("market_id").size()
+    inside = trades[trades["datetime"] <= trades["market_id"].map(ends)]
+    last = inside.groupby("market_id")["datetime"].max()
+    bars = (last.dt.floor("1h") - first[last.index].dt.floor("1h")) // pd.Timedelta("1h") + 1
+    active = set(counts.index[counts >= 50])
+    long_enough = set(bars.index[bars >= 33])
+    ordered = [m for m in markets["market_id"] if m in active]  # still in random order
+    keep = [m for m in ordered if m in long_enough]
+    logger.info("%d candidates, %d active early, %d dropped for < 33 bars", len(markets),
+                len(ordered), len(ordered) - len(keep))
+    return keep[:n_markets]
+
+
 def write_split(name: str, markets: pd.DataFrame, trades: pd.DataFrame, labels: pd.DataFrame,
                 out: Path) -> dict:
     """Keep trades up to the scheduled end, plus the last one after it (for purging)."""
@@ -152,7 +177,7 @@ def write_split(name: str, markets: pd.DataFrame, trades: pd.DataFrame, labels: 
     late = own["datetime"] > own["market_id"].map(ends)
     own = pd.concat([own[~late], own[late].groupby("market_id").tail(1)])
     own = own.sort_values(["market_id", "block_number", "log_index"], kind="stable")
-    keep = select(markets, own, sampler_args(["--n-markets", str(SPLITS[name][2])]))
+    keep = select_fast(markets, own, SPLITS[name][2])
     own = own[own["market_id"].isin(keep)]
     created = markets.set_index("market_id")["created_at"].dt.strftime("%Y-%m")
     own = own.assign(month=own["market_id"].map(created))

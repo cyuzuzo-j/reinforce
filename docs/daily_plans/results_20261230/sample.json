@@ -1,0 +1,68 @@
+{
+  "dev30": {
+    "candidates": 153154,
+    "markets": 1500,
+    "trades": 913462,
+    "volume_share_by_taker_class": {
+      "0": 0.4058,
+      "1": 0.4723,
+      "2": 0.1219
+    },
+    "records": {
+      "2026-06": {
+        "wallets_rated": 74113,
+        "skilled": 3427,
+        "share_t_at_or_above_2": 0.0462,
+        "share_t_at_or_below_-2": 0.0549
+      },
+      "2026-07": {
+        "wallets_rated": 86139,
+        "skilled": 3602,
+        "share_t_at_or_above_2": 0.0418,
+        "share_t_at_or_below_-2": 0.0452
+      },
+      "2026-08": {
+        "wallets_rated": 84702,
+        "skilled": 3325,
+        "share_t_at_or_above_2": 0.0393,
+        "share_t_at_or_below_-2": 0.0446
+      },
+      "2026-09": {
+        "wallets_rated": 58732,
+        "skilled": 2904,
+        "share_t_at_or_above_2": 0.0494,
+        "share_t_at_or_below_-2": 0.0489
+      }
+    }
+  },
+  "test30": {
+    "candidates": 125569,
+    "markets": 800,
+    "trades": 319066,
+    "volume_share_by_taker_class": {
+      "0": 0.2644,
+      "1": 0.5098,
+      "2": 0.2258
+    },
+    "records": {
+      "2026-10": {
+        "wallets_rated": 41908,
+        "skilled": 2648,
+        "share_t_at_or_above_2": 0.0632,
+        "share_t_at_or_below_-2": 0.0466
+      },
+      "2026-11": {
+        "wallets_rated": 40492,
+        "skilled": 2661,
+        "share_t_at_or_above_2": 0.0657,
+        "share_t_at_or_below_-2": 0.0456
+      },
+      "2026-12": {
+        "wallets_rated": 41086,
+        "skilled": 2596,
+        "share_t_at_or_above_2": 0.0632,
+        "share_t_at_or_below_-2": 0.0435
+      }
+    }
+  }
+}

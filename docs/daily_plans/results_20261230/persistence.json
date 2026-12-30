@@ -1,0 +1,38 @@
+{
+  "2026-06": {
+    "n_wallets": 36049,
+    "n_skilled": 2158,
+    "spearman_mean_r": 0.0583,
+    "skilled_next_month_cents_per_token": 1.066,
+    "skilled_se": 0.188,
+    "placebo_next_month_cents_per_token": -1.284,
+    "placebo_se": 0.048
+  },
+  "2026-07": {
+    "n_wallets": 46416,
+    "n_skilled": 2483,
+    "spearman_mean_r": 0.0709,
+    "skilled_next_month_cents_per_token": 1.193,
+    "skilled_se": 0.168,
+    "placebo_next_month_cents_per_token": -1.635,
+    "placebo_se": 0.042
+  },
+  "2026-08": {
+    "n_wallets": 27610,
+    "n_skilled": 1850,
+    "spearman_mean_r": 0.1048,
+    "skilled_next_month_cents_per_token": 1.889,
+    "skilled_se": 0.176,
+    "placebo_next_month_cents_per_token": -0.812,
+    "placebo_se": 0.054
+  },
+  "2026-09": {
+    "n_wallets": 25399,
+    "n_skilled": 1913,
+    "spearman_mean_r": 0.0744,
+    "skilled_next_month_cents_per_token": 1.707,
+    "skilled_se": 0.163,
+    "placebo_next_month_cents_per_token": -1.103,
+    "placebo_se": 0.057
+  }
+}
