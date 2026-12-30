@@ -1,0 +1,148 @@
+{
+  "dev30": {
+    "n_markets": 1500,
+    "n_bars": 49460,
+    "feature_mean": -0.03401,
+    "feature_sd": 0.15524,
+    "share_exactly_0": 0.2682,
+    "share_above_0.1": 0.0854,
+    "share_fillable_all": 0.563,
+    "r2_on_controls": 0.2467,
+    "spearman": {
+      "close": 0.312,
+      "p_var": 0.221,
+      "r1": 0.075,
+      "r8": 0.195,
+      "r32": 0.288,
+      "r168": 0.218,
+      "life_left": 0.106,
+      "taker_imbalance": 0.459
+    },
+    "wallets": {
+      "skilled_volume_share": 0.1219,
+      "median_market_share": 0.2071,
+      "markets_without_any": 0.0027
+    },
+    "after": {
+      "above_0.3": {
+        "n": 556,
+        "n_markets": 91,
+        "mean_fwd24": -0.005,
+        "share_falls_over_20c": 0.2338,
+        "share_rises_over_20c": 0.1421,
+        "median_usd_in_fill_bar": 44.3
+      },
+      "above_0.1": {
+        "n": 2591,
+        "n_markets": 347,
+        "mean_fwd24": 0.0004,
+        "share_falls_over_20c": 0.2559,
+        "share_rises_over_20c": 0.1826,
+        "median_usd_in_fill_bar": 54.0
+      },
+      "within_0.02": {
+        "n": 7827,
+        "n_markets": 835,
+        "mean_fwd24": 0.0002,
+        "share_falls_over_20c": 0.1715,
+        "share_rises_over_20c": 0.1386,
+        "median_usd_in_fill_bar": 54.9
+      },
+      "below_-0.3": {
+        "n": 1298,
+        "n_markets": 239,
+        "mean_fwd24": 0.0085,
+        "share_falls_over_20c": 0.0385,
+        "share_rises_over_20c": 0.0601,
+        "median_usd_in_fill_bar": 12.5
+      }
+    },
+    "slope_fwd24": {
+      "slope": -0.003,
+      "ci95": [
+        -0.0792,
+        0.079
+      ]
+    },
+    "slope_fwd24_fill_bar_100_usd": {
+      "slope": 0.0019,
+      "ci95": [
+        -0.0986,
+        0.1128
+      ]
+    }
+  },
+  "test30": {
+    "n_markets": 800,
+    "n_bars": 19552,
+    "feature_mean": -0.02059,
+    "feature_sd": 0.19189,
+    "share_exactly_0": 0.1924,
+    "share_above_0.1": 0.1728,
+    "share_fillable_all": 0.5576,
+    "r2_on_controls": 0.3504,
+    "spearman": {
+      "close": 0.305,
+      "p_var": 0.213,
+      "r1": 0.051,
+      "r8": 0.145,
+      "r32": 0.268,
+      "r168": 0.214,
+      "life_left": 0.043,
+      "taker_imbalance": 0.533
+    },
+    "wallets": {
+      "skilled_volume_share": 0.2258,
+      "median_market_share": 0.336,
+      "markets_without_any": 0.0025
+    },
+    "after": {
+      "above_0.3": {
+        "n": 482,
+        "n_markets": 88,
+        "mean_fwd24": -0.0302,
+        "share_falls_over_20c": 0.2531,
+        "share_rises_over_20c": 0.1452,
+        "median_usd_in_fill_bar": 34.3
+      },
+      "above_0.1": {
+        "n": 2167,
+        "n_markets": 288,
+        "mean_fwd24": 0.0216,
+        "share_falls_over_20c": 0.2353,
+        "share_rises_over_20c": 0.2229,
+        "median_usd_in_fill_bar": 30.8
+      },
+      "within_0.02": {
+        "n": 1694,
+        "n_markets": 370,
+        "mean_fwd24": 0.0156,
+        "share_falls_over_20c": 0.2031,
+        "share_rises_over_20c": 0.2084,
+        "median_usd_in_fill_bar": 38.9
+      },
+      "below_-0.3": {
+        "n": 703,
+        "n_markets": 135,
+        "mean_fwd24": 0.0108,
+        "share_falls_over_20c": 0.0754,
+        "share_rises_over_20c": 0.0811,
+        "median_usd_in_fill_bar": 12.2
+      }
+    },
+    "slope_fwd24": {
+      "slope": 0.0175,
+      "ci95": [
+        -0.0992,
+        0.1329
+      ]
+    },
+    "slope_fwd24_fill_bar_100_usd": {
+      "slope": 0.1057,
+      "ci95": [
+        -0.0324,
+        0.2644
+      ]
+    }
+  }
+}

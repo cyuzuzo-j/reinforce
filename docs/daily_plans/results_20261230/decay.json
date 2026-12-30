@@ -1,0 +1,62 @@
+{
+  "skilled": {
+    "own_price_to_next_open": {
+      "n": 12100,
+      "n_markets": 1379,
+      "mean": 0.00181,
+      "ci95": [
+        0.00116,
+        0.00246
+      ]
+    },
+    "next_open_to_24_bars": {
+      "n": 12100,
+      "n_markets": 1379,
+      "mean": 0.00178,
+      "ci95": [
+        -0.00682,
+        0.01003
+      ]
+    }
+  },
+  "placebo": {
+    "own_price_to_next_open": {
+      "n": 19098,
+      "n_markets": 1420,
+      "mean": -0.00291,
+      "ci95": [
+        -0.00338,
+        -0.00246
+      ]
+    },
+    "next_open_to_24_bars": {
+      "n": 19098,
+      "n_markets": 1420,
+      "mean": 0.00305,
+      "ci95": [
+        -0.00225,
+        0.00867
+      ]
+    }
+  },
+  "unrated": {
+    "own_price_to_next_open": {
+      "n": 15732,
+      "n_markets": 1391,
+      "mean": -0.00445,
+      "ci95": [
+        -0.00512,
+        -0.00383
+      ]
+    },
+    "next_open_to_24_bars": {
+      "n": 15732,
+      "n_markets": 1391,
+      "mean": 0.001,
+      "ci95": [
+        -0.00521,
+        0.00659
+      ]
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "dev30": {
+    "weather": {
+      "n_markets": 1157,
+      "n_bars": 17672,
+      "fwd24": {
+        "slope": -0.0266,
+        "ci95": [
+          -0.1465,
+          0.115
+        ]
+      }
+    },
+    "other": {
+      "n_markets": 343,
+      "n_bars": 10173,
+      "fwd24": {
+        "slope": -0.0028,
+        "ci95": [
+          -0.0877,
+          0.0833
+        ]
+      }
+    },
+    "share_weather_markets": 0.7713
+  },
+  "test30": {
+    "weather": {
+      "n_markets": 689,
+      "n_bars": 8189,
+      "fwd24": {
+        "slope": 0.0272,
+        "ci95": [
+          -0.1304,
+          0.1959
+        ]
+      }
+    },
+    "other": {
+      "n_markets": 111,
+      "n_bars": 2713,
+      "fwd24": {
+        "slope": 0.027,
+        "ci95": [
+          -0.0891,
+          0.1579
+        ]
+      }
+    },
+    "share_weather_markets": 0.8612
+  }
+}

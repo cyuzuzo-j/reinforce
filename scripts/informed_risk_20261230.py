@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from informed_gate_20261230 import CONTROLS, NAME, load
+from informed_gate_20261230 import CONTROLS, NAME, load, slopes
 
 from polymarket_gym.config import EnvConfig
 from polymarket_gym.data import MarketLoader
@@ -49,6 +49,7 @@ def risk(root: Path) -> dict:
     y = df[NAME].to_numpy()
     fit = x @ np.linalg.lstsq(x, y, rcond=None)[0]
     fill = df[df["fillable"]]
+    liquid = fill[fill["fill_usd"] >= 100]
     groups = {"above_0.3": fill[fill[NAME] > 0.3], "above_0.1": fill[fill[NAME] > 0.1],
               "within_0.02": fill[fill[NAME].abs() <= 0.02], "below_-0.3": fill[fill[NAME] < -0.3]}
     return {
@@ -61,6 +62,9 @@ def risk(root: Path) -> dict:
         "spearman": df[[NAME, *CONTROLS]].corr("spearman")[NAME].drop(NAME).round(3).to_dict(),
         "wallets": concentration(root),
         "after": {k: tail(g) for k, g in groups.items()},
+        # Post hoc: the 100-dollar slope was positive on validation and negative on train.
+        "slope_fwd24": slopes(fill, fill[["fwd24"]].to_numpy())[0],
+        "slope_fwd24_fill_bar_100_usd": slopes(liquid, liquid[["fwd24"]].to_numpy())[0],
     }
 
 
