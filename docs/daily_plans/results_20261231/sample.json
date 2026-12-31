@@ -1,0 +1,54 @@
+{
+  "dev31": {
+    "candidates": 20189,
+    "active_early": 4724,
+    "long_enough": 4088,
+    "markets": 1500,
+    "events": 1148,
+    "trades": 1250467,
+    "wallets": 120474,
+    "example_questions": [
+      "Will GitLab (GTLB) beat quarterly earnings?",
+      "Will the price of Bitcoin be above $58,000 on July 20?",
+      "Will \"The Hawk: Season 1\" be the #2 US Netflix show this week?",
+      "Will Elon Musk post 360-379 tweets from May 26 to June 2, 2026?",
+      "Will \"Janice STFU - Drake\" be the Billboard Hot 100 #1 song for the week of July 18?",
+      "Will Germany win the 2026 IIHF World Championship?",
+      "Will PARIVISION win the EWC Dota 2 Tournament",
+      "Will Career get a pentakill in LCK 2026 Rounds 3-4?",
+      "Will Silver (XAGUSD) hit (LOW) $63 Week of August 17 2026?",
+      "Democratic Senate odds >68% on September 25?",
+      "Will Trump say \"Regulation\" during Michigan remarks?",
+      "Will Anthropic\u2019s valuation hit (HIGH) $950B by June 30?",
+      "Will the price of XRP be above $1.30 on September 16?",
+      "Will Perplexity have the third highest private market valuation on June 30?",
+      "Will Bitcoin reach $72,000 June 22-28?"
+    ]
+  },
+  "test31": {
+    "candidates": 10012,
+    "active_early": 1701,
+    "long_enough": 1419,
+    "markets": 800,
+    "events": 609,
+    "trades": 306129,
+    "wallets": 16645,
+    "example_questions": [
+      "Will Judit Castillo advance to the Round of 16 in Women's Singles at the 2026 Opendoor Pickleball World Championships?",
+      "Will Coinbase Global, Inc. (COIN) hit (HIGH) $187.50 Week of October 19 2026?",
+      "Will Trump or Melania say \"Potato\" during the Thanksgiving Turkey Pardon on November 24?",
+      "Will the price of Bitcoin be above $68,000 on November 16?",
+      "Will Kroger Q3 identical sales without fuel growth be between 0% and 0.5%?",
+      "Will Meta Platforms, Inc. (META) hit (HIGH) $730 Week of October 5 2026?",
+      "Will \"Resident Evil\" 3rd Weekend Box Office be less than 10m?",
+      "Will the price of Bitcoin be above $82,000 on November 11?",
+      "Will Cameroon win Miss Universe 2026?",
+      "Will Trump say \"Spy\" at APEC?",
+      "Will \"Resident Evil\" 3rd Weekend Box Office be between 13m and 14m?",
+      "Will Georgia be the closest Governor's race in 2026?",
+      "Will \"Hexed\" 2nd Weekend Box Office be between 11m and 12m?",
+      "Will \"Last Christmas - Wham!\" be the #2 song this week?",
+      "Will GitLab (GTLB) beat quarterly earnings?"
+    ]
+  }
+}
