@@ -8,6 +8,7 @@ import pandas as pd
 
 from polymarket_gym.config import EnvConfig
 from polymarket_gym.data import MarketLoader, build_bars
+from polymarket_gym.open_positions import position_columns
 
 
 @dataclass(frozen=True)
@@ -22,6 +23,9 @@ class Bar:
     n_trades: int
     hl_range: float
     rv: float
+    # Positions still open, see ``open_positions``. NaN: the data has no wallets.
+    open_tokens: float = float("nan")
+    open_cost: float = float("nan")
 
 
 @dataclass(frozen=True)
@@ -60,6 +64,8 @@ def _bars_df_to_list(df: pd.DataFrame) -> list[Bar]:
             n_trades=int(row.n_trades),
             hl_range=float(row.hl_range),
             rv=float(row.rv),
+            open_tokens=float(getattr(row, "open_tokens", np.nan)),
+            open_cost=float(getattr(row, "open_cost", np.nan)),
         )
         for ts, row in df.iterrows()
     ]
@@ -104,6 +110,8 @@ class HistoricalFeed:
                 f"need >= {self._cfg.min_bars_per_episode}"
             )
 
+        bars_df = bars_df.join(
+            position_columns(bars_df.index, self._cfg.bar_size, trades, meta_dict["end_date"]))
         self._bars = _bars_df_to_list(bars_df)
         self._cursor = self._cfg.lookback
         self._meta = MarketMeta(

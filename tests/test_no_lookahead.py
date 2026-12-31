@@ -62,6 +62,7 @@ def history() -> pd.DataFrame:
     close = 1 / (1 + np.exp(-np.cumsum(rng.normal(0, 0.1, n))))
     half = np.abs(rng.normal(0, 0.01, n))
     idx = pd.date_range("2024-01-01", periods=n, freq="1h", tz="UTC")
+    tokens = np.cumsum(rng.lognormal(4, 1, n))
     return pd.DataFrame(
         {
             "open": np.r_[close[0], close[:-1]],
@@ -73,6 +74,8 @@ def history() -> pd.DataFrame:
             "n_trades": rng.integers(0, 12, n),
             "hl_range": 2 * half,
             "rv": half,
+            "open_tokens": tokens,
+            "open_cost": tokens * 0.4,
         },
         index=idx,
     )

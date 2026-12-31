@@ -112,15 +112,22 @@ def _history_to_df(history: list[Bar]) -> pd.DataFrame:
             "n_trades": [b.n_trades for b in history],
             "hl_range": [b.hl_range for b in history],
             "rv": [b.rv for b in history],
+            "open_tokens": [b.open_tokens for b in history],
+            "open_cost": [b.open_cost for b in history],
         },
         index=pd.Index([b.ts for b in history], name="ts"),
     )
 
 
 def _extra_features_block(history: list[Bar], cfg: EnvConfig) -> np.ndarray:
+    pipeline = build_features(list(cfg.extra_features))
+    # A feature may declare how many bars before the window it reads. If all do, the
+    # rest of the history is not converted, which is most of the cost of a step.
+    before = [getattr(f, "history_bars", None) for f in pipeline]
+    if None not in before:
+        history = history[-(cfg.lookback + max(before)) :]
     history_df = _history_to_df(history)
     window_df = history_df.tail(cfg.lookback)
-    pipeline = build_features(list(cfg.extra_features))
     enriched = apply_features(pipeline, window_df, history_df)
     cols = list(cfg.extra_features)
     missing = [c for c in cols if c not in enriched.columns]
