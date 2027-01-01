@@ -36,11 +36,20 @@ def by_month(part: pd.DataFrame) -> dict:
                 "mean_payoff_gain": round(float(x["fwd_payoff"].mean()), 3)} for m, x in g}
 
 
+def fair_reversal_rate(part: pd.DataFrame, n: int = 200) -> float:
+    """How often fair payoffs give an event interval below 0, the sign that was observed."""
+    entry = part["entry"].to_numpy()[:, None]
+    y = (np.random.default_rng(2).random((len(part), n)) < entry) - entry
+    top = np.percentile(gate.slopes(part, y, FULL, "event_id")[1], 97.5, axis=0)
+    return round(float((top < 0).mean()), 3)
+
+
 def describe(part: pd.DataFrame) -> dict:
     coin = part["series"].str.contains(COINS)
     return {
         "markets": len(part), "share_coin_price_questions": round(float(coin.mean()), 3),
         "slope_all": gate.slope(part, "fwd_payoff", FULL),
+        "fair_draws_with_interval_below_0": fair_reversal_rate(part),
         "slope_coin_price_questions": gate.slope(part[coin], "fwd_payoff", FULL),
         "slope_other_questions": gate.slope(part[~coin], "fwd_payoff", FULL),
         "feature_sd": round(float(part[NAME].std()), 4),
