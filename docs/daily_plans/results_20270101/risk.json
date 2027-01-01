@@ -1,0 +1,220 @@
+{
+  "dev": {
+    "markets": 5665,
+    "share_coin_price_questions": 0.373,
+    "slope_all": {
+      "n": 5665,
+      "slope": -2.215,
+      "ci95_events": [
+        -3.3132,
+        -1.1847
+      ],
+      "ci95_series": [
+        -3.0674,
+        0.5154
+      ]
+    },
+    "fair_draws_with_interval_below_0": 0.03,
+    "slope_coin_price_questions": {
+      "n": 2115,
+      "slope": -3.028,
+      "ci95_events": [
+        -4.2096,
+        -1.8253
+      ],
+      "ci95_series": [
+        -4.0731,
+        2.9418
+      ]
+    },
+    "slope_other_questions": {
+      "n": 3550,
+      "slope": -0.352,
+      "ci95_events": [
+        -2.0912,
+        1.3776
+      ],
+      "ci95_series": [
+        -2.2077,
+        1.2294
+      ]
+    },
+    "feature_sd": 0.013,
+    "bias_quantiles_5_50_95": [
+      -0.186,
+      -0.015,
+      0.158
+    ],
+    "spearman": {
+      "p": -0.144,
+      "p_var": -0.245,
+      "r32": -0.127,
+      "life_left": -0.119,
+      "taker_imbalance": -0.147
+    },
+    "explained_by_controls": 0.025,
+    "above_0.01": {
+      "n": 442,
+      "mean": -0.0728,
+      "ci95_events": [
+        -0.1161,
+        -0.0283
+      ],
+      "ci95_series": [
+        -0.1195,
+        0.0252
+      ],
+      "total_loss": 0.6154,
+      "mean_entry": 0.4574,
+      "fill_bar_under_100_usd": 0.819,
+      "largest_series_share": 0.396
+    },
+    "below_-0.01": {
+      "n": 866,
+      "mean": 0.0245,
+      "ci95_events": [
+        -0.0041,
+        0.0535
+      ],
+      "ci95_series": [
+        -0.0246,
+        0.0592
+      ],
+      "total_loss": 0.5416,
+      "mean_entry": 0.4339,
+      "fill_bar_under_100_usd": 0.843,
+      "largest_series_share": 0.297
+    },
+    "bitcoin_above_by_month": {
+      "2026-05": {
+        "n": 251,
+        "mean_bias": 0.114,
+        "mean_payoff_gain": -0.152
+      },
+      "2026-06": {
+        "n": 240,
+        "mean_bias": -0.124,
+        "mean_payoff_gain": 0.012
+      },
+      "2026-07": {
+        "n": 139,
+        "mean_bias": -0.192,
+        "mean_payoff_gain": 0.05
+      },
+      "2026-08": {
+        "n": 91,
+        "mean_bias": -0.272,
+        "mean_payoff_gain": 0.133
+      },
+      "2026-09": {
+        "n": 105,
+        "mean_bias": 0.288,
+        "mean_payoff_gain": 0.064
+      }
+    }
+  },
+  "test": {
+    "markets": 866,
+    "share_coin_price_questions": 0.285,
+    "slope_all": {
+      "n": 866,
+      "slope": -1.799,
+      "ci95_events": [
+        -3.5674,
+        -0.1983
+      ],
+      "ci95_series": [
+        -3.8977,
+        -0.0023
+      ]
+    },
+    "fair_draws_with_interval_below_0": 0.025,
+    "slope_coin_price_questions": {
+      "n": 247,
+      "slope": -1.433,
+      "ci95_events": [
+        -3.4101,
+        0.4935
+      ],
+      "ci95_series": [
+        -4.667,
+        1.3874
+      ]
+    },
+    "slope_other_questions": {
+      "n": 619,
+      "slope": -2.361,
+      "ci95_events": [
+        -4.695,
+        1.4643
+      ],
+      "ci95_series": [
+        -5.3171,
+        2.8569
+      ]
+    },
+    "feature_sd": 0.0178,
+    "bias_quantiles_5_50_95": [
+      -0.153,
+      -0.013,
+      0.361
+    ],
+    "spearman": {
+      "p": 0.083,
+      "p_var": -0.176,
+      "r32": -0.009,
+      "life_left": 0.032,
+      "taker_imbalance": 0.01
+    },
+    "explained_by_controls": 0.022,
+    "above_0.01": {
+      "n": 93,
+      "mean": -0.0907,
+      "ci95_events": [
+        -0.1817,
+        0.0045
+      ],
+      "ci95_series": [
+        -0.1984,
+        0.0287
+      ],
+      "total_loss": 0.5806,
+      "mean_entry": 0.5101,
+      "fill_bar_under_100_usd": 0.7957,
+      "largest_series_share": 0.333
+    },
+    "below_-0.01": {
+      "n": 121,
+      "mean": 0.0306,
+      "ci95_events": [
+        -0.0412,
+        0.1057
+      ],
+      "ci95_series": [
+        -0.0418,
+        0.1091
+      ],
+      "total_loss": 0.5537,
+      "mean_entry": 0.4157,
+      "fill_bar_under_100_usd": 0.8347,
+      "largest_series_share": 0.149
+    },
+    "bitcoin_above_by_month": {
+      "2026-10": {
+        "n": 33,
+        "mean_bias": 0.478,
+        "mean_payoff_gain": -0.005
+      },
+      "2026-11": {
+        "n": 12,
+        "mean_bias": 0.255,
+        "mean_payoff_gain": -0.35
+      },
+      "2026-12": {
+        "n": 3,
+        "mean_bias": -0.527,
+        "mean_payoff_gain": 0.057
+      }
+    }
+  }
+}
