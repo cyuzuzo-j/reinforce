@@ -22,6 +22,8 @@ class Bar:
     n_trades: int
     hl_range: float
     rv: float
+    # Fixed at listing, see ``polymarket_gym.series_bias``. NaN: the sample has no series data.
+    listing_bias: float = float("nan")
 
 
 @dataclass(frozen=True)
@@ -60,6 +62,7 @@ def _bars_df_to_list(df: pd.DataFrame) -> list[Bar]:
             n_trades=int(row.n_trades),
             hl_range=float(row.hl_range),
             rv=float(row.rv),
+            listing_bias=float(getattr(row, "listing_bias", np.nan)),
         )
         for ts, row in df.iterrows()
     ]
@@ -104,6 +107,7 @@ class HistoricalFeed:
                 f"need >= {self._cfg.min_bars_per_episode}"
             )
 
+        bars_df["listing_bias"] = meta_dict["listing_bias"]
         self._bars = _bars_df_to_list(bars_df)
         self._cursor = self._cfg.lookback
         self._meta = MarketMeta(

@@ -238,6 +238,7 @@ class MarketLoader:
             "question": str(r.get("question", "")),
             "end_date": pd.Timestamp(r["end_date"]),
             "yes_payoff": float(r["yes_payoff"]) if pd.notna(r["yes_payoff"]) else None,
+            "listing_bias": float(r.get("listing_bias", np.nan)),
         }
 
     def close(self) -> None:

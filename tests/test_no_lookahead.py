@@ -73,6 +73,7 @@ def history() -> pd.DataFrame:
             "n_trades": rng.integers(0, 12, n),
             "hl_range": 2 * half,
             "rv": half,
+            "listing_bias": 0.3,
         },
         index=idx,
     )
