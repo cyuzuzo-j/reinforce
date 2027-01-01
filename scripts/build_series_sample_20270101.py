@@ -85,7 +85,9 @@ def draw(markets: pd.DataFrame, start: str, end: str) -> pd.DataFrame:
 
 
 def download(ids: list[str], raw: Path) -> None:
-    """Cache the trades of ``ids``, one file per row group."""
+    """Cache the trades of ``ids``, one file per row group. A complete cache needs no network."""
+    if (raw / "complete").exists():
+        return
     path = f"datasets/{REPO_ID}@v{RELEASE}/{RELEASE}/quant.parquet"
     wanted, local = pa.array(ids, pa.string()), threading.local()
 
@@ -110,15 +112,25 @@ def download(ids: list[str], raw: Path) -> None:
         for n, _ in enumerate(pool.map(read, groups)):
             if n % 100 == 0:
                 logger.info("%d row groups done", n)
+    (raw / "complete").touch()
 
 
-def hourly_bars(raw: Path) -> pd.DataFrame:
-    """One row per market and traded hour, over all cached trades."""
+def hourly_bars(raw: Path, ends: pd.DataFrame | None = None) -> pd.DataFrame:
+    """One row per market and traded hour, over all cached trades.
+
+    With ``ends`` (market_id, end_date), only those markets and only up to the scheduled end,
+    like ``build_bars``. An hour can hold trades from both sides of the end.
+    """
     con = duckdb.connect()
     con.execute("SET timezone = 'UTC'")
-    df = con.execute("""
-        WITH t AS (SELECT *, block_number::HUGEINT * 1000000 + log_index AS pos
-                   FROM read_parquet($1))
+    cut = ""
+    if ends is not None:
+        con.register("ends", ends[["market_id", "end_date"]])
+        cut = """JOIN ends e ON CAST(q.market_id AS VARCHAR) = e.market_id
+                 WHERE to_timestamp(q.timestamp) <= e.end_date"""
+    df = con.execute(f"""
+        WITH t AS (SELECT q.*, block_number::HUGEINT * 1000000 + log_index AS pos
+                   FROM read_parquet($1) q {cut})
         SELECT CAST(market_id AS VARCHAR) AS market_id, timestamp // 3600 AS h,
                arg_min(price, pos) AS open, arg_max(price, pos) AS close, count(*) AS n_trades,
                sum(abs(usd_amount)) AS usd, sum(abs(token_amount)) AS tokens,
@@ -132,10 +144,11 @@ def hourly_bars(raw: Path) -> pd.DataFrame:
 
 
 def decision_rows(pool: pd.DataFrame, hourly: pd.DataFrame) -> pd.DataFrame:
-    """Each market at its first possible entry: the first traded bar after the 32nd."""
-    h = hourly[hourly["market_id"].isin(pool["market_id"])]
-    h = h[h["hour"] <= h["market_id"].map(pool.set_index("market_id")["end_date"])]
-    h = h.assign(first=h.groupby("market_id")["hour"].transform("min"))
+    """Each market at its first possible entry: the first traded bar after the 32nd.
+
+    ``hourly`` must stop at the scheduled end of each market.
+    """
+    h = hourly.assign(first=hourly.groupby("market_id")["hour"].transform("min"))
     start = h["first"] + LISTING
     early = h[h["hour"] < start].groupby("market_id").agg(
         first=("first", "first"), early_trades=("n_trades", "sum"), p0=("close", "first"),
@@ -182,7 +195,7 @@ def write_ab(markets: pd.DataFrame, raw: Path, out: Path) -> int:
 def write_split(name: str, drawn: pd.DataFrame, markets: pd.DataFrame, hourly: pd.DataFrame,
                 a: argparse.Namespace) -> dict:
     """Write the pool and the A/B sample of one split. Returns counts for the report."""
-    df = decision_rows(drawn, hourly)
+    df = decision_rows(drawn, hourly_bars(a.raw, drawn))
     active = df["early_trades"] >= MIN_EARLY_TRADES
     n_bars = (df["last_hour"] - df["first"]) / pd.Timedelta("1h") + 1
     df["payoff"] = settle(df["outcome_prices"], df["closed"])
