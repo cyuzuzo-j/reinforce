@@ -1,0 +1,56 @@
+{
+  "dev0101": {
+    "candidates": 33505,
+    "active_early": 6868,
+    "long_enough": 5678,
+    "pool": 5678,
+    "pool_events": 1863,
+    "pool_series": 205,
+    "pool_without_history": 21,
+    "ab_markets": 1500,
+    "ab_events": 963,
+    "ab_series": 166,
+    "ab_trades": 633999,
+    "pool_top_series": {
+      "bitcoin above on @ #": 826,
+      "elon musk # tweets @ # @ # #": 713,
+      "ethereum above on @ #": 294,
+      "bitcoin price on @ #": 263,
+      "what price will bitcoin hit @ # #": 131,
+      "xrp above on @ #": 94,
+      "solana above on @ #": 86,
+      "ethereum price on @ #": 81,
+      "what price will ethereum hit @ # #": 74,
+      "where will it rain on @ #": 69,
+      "donald trump # truth social posts @ # @ # #": 67,
+      "cz # posts @ # @ # #": 63
+    }
+  },
+  "test0101": {
+    "candidates": 16433,
+    "active_early": 1190,
+    "long_enough": 884,
+    "pool": 882,
+    "pool_events": 471,
+    "pool_series": 165,
+    "pool_without_history": 26,
+    "ab_markets": 720,
+    "ab_events": 450,
+    "ab_series": 165,
+    "ab_trades": 224279,
+    "pool_top_series": {
+      "where will it rain on @ #": 79,
+      "elon musk # tweets @ # @ # #": 76,
+      "ethereum above on @ #": 67,
+      "bitcoin above on @ #": 48,
+      "bitcoin price on @ #": 41,
+      "what will the biggest earthquake be on @ # #": 32,
+      "ethereum price on @ #": 24,
+      "solana above on @ #": 22,
+      "will the white house call a full lid by # pm on @ #": 18,
+      "zelenskyy # posts @ # @ # #": 13,
+      "dancing with the stars s# week # eliminations": 13,
+      "s p # spy closes above on @ #": 11
+    }
+  }
+}
