@@ -73,6 +73,8 @@ def history() -> pd.DataFrame:
             "n_trades": rng.integers(0, 12, n),
             "hl_range": 2 * half,
             "rv": half,
+            "combo_yes": rng.integers(0, 6, n).astype(float),
+            "combo_no": rng.integers(0, 4, n).astype(float),
         },
         index=idx,
     )

@@ -6,6 +6,7 @@ from typing import Iterable, Protocol, runtime_checkable
 import numpy as np
 import pandas as pd
 
+from polymarket_gym.combo_flow import combo_columns
 from polymarket_gym.config import EnvConfig
 from polymarket_gym.data import MarketLoader, build_bars
 
@@ -22,6 +23,9 @@ class Bar:
     n_trades: int
     hl_range: float
     rv: float
+    # Combos first traded in this bar that need YES / NO. NaN: the sample has no Combo data.
+    combo_yes: float = float("nan")
+    combo_no: float = float("nan")
 
 
 @dataclass(frozen=True)
@@ -60,6 +64,8 @@ def _bars_df_to_list(df: pd.DataFrame) -> list[Bar]:
             n_trades=int(row.n_trades),
             hl_range=float(row.hl_range),
             rv=float(row.rv),
+            combo_yes=float(getattr(row, "combo_yes", np.nan)),
+            combo_no=float(getattr(row, "combo_no", np.nan)),
         )
         for ts, row in df.iterrows()
     ]
@@ -104,6 +110,9 @@ class HistoricalFeed:
                 f"need >= {self._cfg.min_bars_per_episode}"
             )
 
+        legs = self._loader.load_combo_legs(market_id)
+        if legs is not None:
+            bars_df = bars_df.join(combo_columns(legs, bars_df.index, self._cfg.bar_size))
         self._bars = _bars_df_to_list(bars_df)
         self._cursor = self._cfg.lookback
         self._meta = MarketMeta(

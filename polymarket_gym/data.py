@@ -157,6 +157,11 @@ class MarketLoader:
         self._con = duckdb.connect()
         self._markets = self._load_markets()
         self._trade_spans: dict[str, tuple[pd.Timestamp, pd.Timestamp]] | None = None
+        # Optional file next to the markets, see ``polymarket_gym.combo_flow``.
+        legs_path = self.markets_path.with_name("combo_legs.parquet")
+        self._combo_legs: dict[str, pd.DataFrame] | None = None
+        if legs_path.exists():
+            self._combo_legs = dict(list(pd.read_parquet(legs_path).groupby("market_id")))
 
     def _load_markets(self) -> pd.DataFrame:
         df = pd.read_parquet(self.markets_path)
@@ -211,6 +216,14 @@ class MarketLoader:
             return df
         df["datetime"] = pd.to_datetime(df["datetime"], utc=True)
         return df
+
+    def load_combo_legs(self, market_id: str) -> pd.DataFrame | None:
+        """First fills of the Combos with a leg in this market. None: no Combo data at all."""
+        if self._combo_legs is None:
+            return None
+        empty = pd.DataFrame({"datetime": pd.to_datetime([], utc=True),
+                              "needs_yes": np.array([], dtype=bool)})
+        return self._combo_legs.get(str(market_id), empty)
 
     def trade_span(self, market_id: str) -> tuple[pd.Timestamp, pd.Timestamp]:
         """(first, last) trade time, including any trades after ``end_date``."""
