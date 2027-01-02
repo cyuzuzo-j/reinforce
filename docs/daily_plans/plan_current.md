@@ -1,75 +1,79 @@
-# Daily Feature Plan — 2026-12-20: `logit_vwap_pressure`
+# Plan, 2027-01-02: `combo_demand`
 
-## 0. Historical context (what is NOT being repeated)
+## 0. What has been tried
 
-| Registered feature | Space | Inputs | Hyper-params |
-|---|---|---|---|
-| `sma_close` | linear price | close | window=10 |
-| `log_return_momentum` | log price | close | lookback=5 |
-| `rsi` | linear Δprice | close | window=14 |
-| `macd` | linear price | close | 12/26/9 EWM |
-| `bollinger_bands` | linear price | close | 20, 2σ |
-| `atr` | linear price | high/low/close | 14 |
+`main` registers over 30 price and volume features. Unmerged branches add a variance clock, a 7-day channel, a
+path-consistency ratio, taker imbalance, taker size skew, deadline decay, two sibling-price features, two
+wallet-flow features, open-position gains and the past bias of a question series. None was recommended.
 
-Every existing feature is a transform of the *price path only*. None uses the
-`volume_usd / volume_tokens` cross-ratio, and none works in **logit
-(probability-odds) space**, which is the natural geometry of a bounded
-binary-outcome price. Today's feature is a cross-feature ratio in a new space.
+All of them read trades in the market itself, its siblings or its series. None uses **Combos**: parlays that
+pay only if several outcomes, in different markets, all happen. The table that lists their legs was first published in release
+`v2026-12-24.1`. Match questions, where Combos trade most, were excluded from the last two runs.
 
-Side observation: `macd`, `bollinger_bands` and `atr` write columns whose names
-differ from their registry `name`, so `spaces._extra_features_block` rejects
-them. They are unusable through `--extra-features` today. Not fixed here (out of
-scope, flagged in EVALUATION_README).
+Considered and dropped: a favourite-longshot correction that grows with days left. `end_date` is the "end /
+resolution time" of the final snapshot, and the 2026-12-26 run found that it can encode the outcome.
 
-## 1. Mathematical definition
+## 1. Formula
 
-Per bar *t*, with ε = 1e-4:
+    Y_b, N_b = number of Combos first traded in bar b with a leg that needs YES / NO in this market
+    out_t    = sum(Y - N, bars t-23 .. t) / (sum(Y + N, bars t-23 .. t) + 10)
 
-1. Bar VWAP (YES-token units):
-   `vwap_t = volume_usd_t / volume_tokens_t` if `volume_tokens_t > 0`, else NaN.
-2. Clip into the open simplex: `p ↦ clip(p, ε, 1-ε)` for both `vwap_t` and `close_t`.
-3. Logit gap ("pressure"):
-   `d_t = logit(close_t) - logit(vwap_t)`, `logit(p) = ln(p / (1-p))`.
-4. Imputation (explicit): empty bars have no VWAP → `d_t = NaN` → **set to 0**
-   (no trades ⇒ no intrabar pressure; deliberately *not* forward-filled because
-   carrying stale pressure into idle bars would fabricate signal).
-5. Causal rolling standardisation (window W = 48, min_periods = 8):
-   `z_t = (d_t - mean(d_{t-W+1..t})) / std(d_{t-W+1..t})`
-   — only past and present bars; no global `.mean()`/`.std()`.
-6. Post-processing: std < 1e-9 or warm-up NaN → forward-fill then 0-fill;
-   finally clip to [-5, 5] and cast to float32.
+- Runs from -1 to 1. Positive means parlay buyers need YES. Row t uses Combos whose first fill is in a block up to
+  the end of bar t. Lifetime fills and volume of a Combo are in the table too, but they are **not** used: they look ahead.
+- The table gives a block, not a time. The time is that of the first trade in the downloaded data at or after that block,
+  so it can only be late, never early.
+- 10 pulls thin histories to 0, which correctly means "no evidence of demand". Neither 24 nor 10 will be changed.
+- NaN (no Combo data for the sample) is an error, not a zero.
 
-Output column: `logit_vwap_pressure` (name == registry name, so the env accepts it).
+## 2. Expected edge
 
-## 2. Theoretical edge (alpha)
+**Positive** relation with later returns. A parlay buyer's counterparty is short every leg and can hedge only by
+buying the legs in their own order books. Hedging small legs takes time, and parlay demand may also
+show opinions before the same crowd places single bets. The other side is a maker who quotes the
+single market without watching Combos. It could persist because the legs are hidden in a hash on the chain.
 
-- `close > vwap` means the bar's volume-weighted trading happened *below* where
-  the bar finished: late-bar buyers lifted price, i.e. aggressive buy-side
-  order flow at the end of the bar. On thin prediction-market CLOBs, informed
-  flow is persistent (Kyle 1985), so intrabar terminal pressure should carry
-  short-horizon continuation in the next bar(s).
-- Logit space: a 1¢ move at p=0.50 and at p=0.97 carry very different
-  information. Logit differences equalise this, making the signal comparable
-  across a market's lifetime and across markets.
-- Rolling z-scoring adapts to each market's micro-structure regime (tick size,
-  liquidity) without looking ahead.
+Rival explanations: hedges are done within seconds, so nothing is left at the next open. Parlay buyers pick
+favourites, so the feature only restates the price (a control). Or the demand is uninformed, and prices fall back.
 
-## 3. Validation strategy
+## 3. Validation
 
-1. **Unit / leakage tests** (`tests/test_logit_vwap_pressure.py`):
-   - *Truncation invariance*: feature at bar t computed on `history[:t+1]`
-     equals feature at bar t computed on the full history → future bars cannot
-     affect the past.
-   - *Future-shock test*: perturbing all bars after t leaves values ≤ t unchanged.
-   - *Shifted-target test*: correlation of the feature with a pure-noise
-     future target shifted forward is ~0 and the feature is unchanged when the
-     target column is appended.
-   - NaN-free, bounded, correct shape, zero-volume bars → 0.
-   - Env integration: `check_env` passes with the feature in `extra_features`;
-     `reset()`/`step()` produce `(lookback, N_WINDOW_FEATURES+1)` windows.
-2. **Chronological split** via existing `training.splits.chronological_split`
-   (markets sorted by `end_date`, last 20 % held out; no shuffling).
-3. **Bounded A/B training** via `scripts/train.py` (real SB3/PyTorch PPO):
-   baseline (no extra features) vs. `--extra-features logit_vwap_pressure`,
-   same seed, same timesteps. Compare eval mean reward, return and per-episode
-   Sharpe on the held-out (later) markets.
+**Data.** SII-WANGZJ/Polymarket_data, release 2026-12-24 (trades, markets) and tag v2026-12-24.1 (`combos`). Match
+questions only ("A vs B", "win on <date>", "spread:", "O/U"), scheduled life 2 to 30 days. The date in the event's slug must lie 0
+to 2 days before `end_date`, which is then the scheduled start of the match. Bars stop there, so nothing in-play is used.
+Markets need 20 trades in their first 32 hours and 33 bars. **Combo activity is never used to select markets.** All
+markets of one match, in any event, form one cluster. Matches with a market scored in an earlier test split are removed.
+
+| Split | Created from | Scheduled end before |
+|---|---|---|
+| Dev: train + validation | 2026-07-01 | 2026-11-01 |
+| Test, scored once | 2026-11-01 | 2026-12-23 |
+
+Validation = the 30 % of dev markets that start last (`chronological_split`). Dev markets overlapping it are dropped.
+
+**Gate**, on all decision bars whose next bar trades. Entry is the open of bar t+1.
+- Primary target: the close 24 bars after t, or the last close before the match if that comes first, minus entry. The
+  payoff is left out on purpose: it adds the noise of the match itself, and an agent can sell before the start.
+- Secondary: 1 and 8 bars, the payoff, and only fill bars that trade at least 100 dollars.
+- Slope on the feature. Controls: price, p(1-p), log-odds change over 1, 8 and 32 bars, life left, taker imbalance (24 bars).
+- Net return of buying YES when a linear forecast fitted on train exceeds the round trip of 1.2 cents, with and without the feature.
+- Share of the feature that the controls explain. All intervals are 95 % and resample matches.
+- Smallest slope worth having: 0.024, or 1.2 cents at a feature value of 0.5. The report says whether the interval could show it.
+
+**A/B.** `scripts/train.py`, seeds 0 to 4, 120,000 steps, 4 envs, `--n-steps 1024 --initial-cash 1 --half-spread 0.005
+--no-idle-fills`, final model. At most 1,500 dev and 800 test markets, 3 per match. The arms differ only by `--extra-features combo_demand`.
+
+**Test metrics.** Gate slope on the test sample, mean return per market, Sharpe across markets, annualised Sharpe of the
+daily portfolio, spread across seeds. One planned repeat refuses fills in bars under 100 dollars.
+
+## 4. Rejection rule (fixed before any trade was downloaded)
+
+Reject for the default observation set if **any** holds:
+1. On validation, the primary slope does not have an interval above 0, **or** the forecast rule with the feature does not
+   have a net return with an interval above 0, **or** the controls explain over 90 % of the feature.
+2. The test gap in mean return (candidate minus baseline, seeds averaged) has an interval that includes 0 or lies
+   below it, at the main settings or in the 100-dollar repeat.
+3. The candidate wins in fewer than 4 of 5 seeds. A win needs a higher Sharpe across markets **and** trades in at
+   least 20 % of test markets.
+
+If fewer than 3 of 5 baseline seeds trade in at least 20 % of test markets, the A/B is also reported as uninformative.
+Training still runs because the task requires it.
