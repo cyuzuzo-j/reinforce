@@ -77,3 +77,11 @@ Reject for the default observation set if **any** holds:
 
 If fewer than 3 of 5 baseline seeds trade in at least 20 % of test markets, the A/B is also reported as uninformative.
 Training still runs because the task requires it.
+
+## 5. Amendment, after the first validation gate and before any training or test scoring
+
+The data rule in section 3 was wrong for esports, UFC and tennis. There `end_date` is after the match, so the first gate's "pre-match"
+returns included play. League codes in which over half of the dev markets were within 5 cents of 0 or 1 at `end_date` are now
+excluded from both splits, and the gate is rerun. The test split was not read for this. Feature, targets, controls, seeds and
+rejection rules are unchanged. The first gate had already failed rule 1 (slope -0.032 [-0.104, 0.032]) and is kept in
+`results_20270102/gate_first_sample.json`. The verdict needs the rerun, and the report shows both.

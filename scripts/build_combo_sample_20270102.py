@@ -29,6 +29,10 @@ SPLITS = {"dev0102": ("2026-07-01", "2026-11-01", 1500),
           "test0102": ("2026-11-01", "2026-12-23", 800)}
 PER_MATCH, MIN_EARLY_TRADES, MIN_BARS, TRIES = 3, 20, 33, 8
 SCORED = Path("docs/daily_plans/results_20270102/scored_before.txt")
+# In these leagues ``end_date`` is after the match, not its start: in over half of the dev markets
+# the last price before it was within 5 cents of 0 or 1. WTA is added as the same sport as ATP.
+LATE_END = ("lol", "cs2", "val", "dota2", "codmw", "mlbb", "ow", "hok", "r6siege", "ufc", "atp",
+            "wta", "ptc")
 MATCHES = r"\bvs\.?\b|win on 20\d\d|spread:|\bo/u\b"
 
 
@@ -45,7 +49,7 @@ def draw_markets(path: str) -> pd.DataFrame:
     con.execute("SET timezone = 'UTC'")
     df = con.execute(sql, [path, "2026-07-01", "2026-12-23", MATCHES]).fetch_df()
     con.close()
-    df = df[df["match"] != ""]
+    df = df[(df["match"] != "") & ~df["match"].str.split("-").str[0].isin(LATE_END)]
     for col in ("created_at", "end_date"):
         df[col] = pd.to_datetime(df[col], utc=True).astype("datetime64[us, UTC]")
     day = pd.to_datetime(df["match"].str[-10:], utc=True, errors="coerce")

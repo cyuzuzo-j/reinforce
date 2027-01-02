@@ -1,0 +1,29 @@
+{
+  "dev0102": {
+    "candidates": 1101995,
+    "active_early": 38818,
+    "long_enough": 6249,
+    "clean_payoff": 6204,
+    "kept": 1500,
+    "matches": 1270,
+    "trades": 1137086,
+    "combo_legs": 52087,
+    "markets_with_a_combo": 1251
+  },
+  "test0102": {
+    "candidates": 374375,
+    "active_early": 13072,
+    "long_enough": 1431,
+    "clean_payoff": 1397,
+    "kept": 800,
+    "matches": 661,
+    "trades": 361253,
+    "combo_legs": 52419,
+    "markets_with_a_combo": 691
+  },
+  "combo_block_to_known_block_lag_q50_q99_max": [
+    0,
+    0,
+    9973
+  ]
+}
