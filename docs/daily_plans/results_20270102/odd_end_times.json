@@ -1,0 +1,20 @@
+{
+  "dev0102": {
+    "markets": 1500,
+    "end_not_on_5_minutes": 9,
+    "decided_at_end_among_them": 0.444,
+    "decided_at_end_others": 0.062,
+    "yes_rate_among_them": 0.556,
+    "yes_rate_others": 0.398
+  },
+  "test0102": {
+    "markets": 800,
+    "end_not_on_5_minutes": 7,
+    "decided_at_end_among_them": 0.857,
+    "decided_at_end_others": 0.095,
+    "yes_rate_among_them": 0.286,
+    "yes_rate_others": 0.429
+  },
+  "test_gap_without_them": 0.0013,
+  "test_gap_without_market_7293180": 0.0006
+}

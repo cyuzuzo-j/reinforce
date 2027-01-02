@@ -1,0 +1,288 @@
+{
+  "dev": {
+    "bars": 14898,
+    "markets": 1500,
+    "feature_mean_sd": [
+      0.1682,
+      0.3312
+    ],
+    "explained_by_controls": 0.222,
+    "spearman_with_price": 0.404,
+    "combos_24h_quantiles_50_90_99": [
+      3.0,
+      35.0,
+      296.03000000000065
+    ],
+    "fwd24": {
+      "slope": -0.0013,
+      "ci95": [
+        -0.0089,
+        0.0054
+      ]
+    },
+    "fwd24_last_day": {
+      "slope": -0.0023,
+      "ci95": [
+        -0.0123,
+        0.0054
+      ]
+    },
+    "fwd24_rank_based": {
+      "slope": 0.0118,
+      "ci95": [
+        -0.048,
+        0.0677
+      ]
+    },
+    "price_change_toward_demand_bars_with_3_combos": {
+      "before": {
+        "n": 2795,
+        "matches": 442,
+        "mean": 0.00013,
+        "ci95": [
+          -0.00068,
+          0.00069
+        ]
+      },
+      "same": {
+        "n": 2795,
+        "matches": 442,
+        "mean": 0.00097,
+        "ci95": [
+          0.00016,
+          0.00245
+        ]
+      },
+      "after": {
+        "n": 2795,
+        "matches": 442,
+        "mean": -0.00027,
+        "ci95": [
+          -0.00122,
+          0.00053
+        ]
+      }
+    },
+    "above_0.5": {
+      "fwd24": {
+        "n": 2658,
+        "matches": 225,
+        "mean": -0.0028,
+        "ci95": [
+          -0.01013,
+          0.00281
+        ]
+      },
+      "fwd_payoff": {
+        "n": 2658,
+        "matches": 225,
+        "mean": 0.00699,
+        "ci95": [
+          -0.08467,
+          0.08817
+        ]
+      },
+      "markets": 247,
+      "mean_entry": 0.554,
+      "share_of_markets_settling_at_0": 0.441,
+      "fall_over_10c_in_24_bars": 0.0109,
+      "rise_over_10c_in_24_bars": 0.0011,
+      "fill_bar_under_100_usd": 0.392
+    },
+    "below_-0.5": {
+      "fwd24": {
+        "n": 327,
+        "matches": 42,
+        "mean": -0.00712,
+        "ci95": [
+          -0.01485,
+          -0.0006
+        ]
+      },
+      "fwd_payoff": {
+        "n": 327,
+        "matches": 42,
+        "mean": 0.04507,
+        "ci95": [
+          -0.16139,
+          0.24523
+        ]
+      },
+      "markets": 43,
+      "mean_entry": 0.23,
+      "share_of_markets_settling_at_0": 0.814,
+      "fall_over_10c_in_24_bars": 0.0061,
+      "rise_over_10c_in_24_bars": 0.0,
+      "fill_bar_under_100_usd": 0.333
+    },
+    "near_zero": {
+      "fwd24": {
+        "n": 4435,
+        "matches": 800,
+        "mean": -0.00021,
+        "ci95": [
+          -0.00306,
+          0.00282
+        ]
+      },
+      "fwd_payoff": {
+        "n": 4435,
+        "matches": 800,
+        "mean": -0.00182,
+        "ci95": [
+          -0.04263,
+          0.03951
+        ]
+      },
+      "markets": 926,
+      "mean_entry": 0.39,
+      "share_of_markets_settling_at_0": 0.618,
+      "fall_over_10c_in_24_bars": 0.018,
+      "rise_over_10c_in_24_bars": 0.0133,
+      "fill_bar_under_100_usd": 0.669
+    }
+  },
+  "test": {
+    "bars": 7591,
+    "markets": 800,
+    "feature_mean_sd": [
+      0.1208,
+      0.4197
+    ],
+    "explained_by_controls": 0.403,
+    "spearman_with_price": 0.659,
+    "combos_24h_quantiles_50_90_99": [
+      8.0,
+      81.0,
+      273.10000000000036
+    ],
+    "fwd24": {
+      "slope": -0.0136,
+      "ci95": [
+        -0.0335,
+        0.0034
+      ]
+    },
+    "fwd24_last_day": {
+      "slope": -0.0144,
+      "ci95": [
+        -0.0373,
+        0.0059
+      ]
+    },
+    "fwd24_rank_based": {
+      "slope": -0.0141,
+      "ci95": [
+        -0.1152,
+        0.089
+      ]
+    },
+    "price_change_toward_demand_bars_with_3_combos": {
+      "before": {
+        "n": 2992,
+        "matches": 330,
+        "mean": 0.00092,
+        "ci95": [
+          0.00024,
+          0.0017
+        ]
+      },
+      "same": {
+        "n": 2992,
+        "matches": 330,
+        "mean": -6e-05,
+        "ci95": [
+          -0.00126,
+          0.00103
+        ]
+      },
+      "after": {
+        "n": 2992,
+        "matches": 330,
+        "mean": 0.00027,
+        "ci95": [
+          -0.00066,
+          0.00114
+        ]
+      }
+    },
+    "above_0.5": {
+      "fwd24": {
+        "n": 1666,
+        "matches": 185,
+        "mean": -0.00909,
+        "ci95": [
+          -0.03101,
+          0.00409
+        ]
+      },
+      "fwd_payoff": {
+        "n": 1666,
+        "matches": 185,
+        "mean": -0.02341,
+        "ci95": [
+          -0.14871,
+          0.09569
+        ]
+      },
+      "markets": 192,
+      "mean_entry": 0.628,
+      "share_of_markets_settling_at_0": 0.396,
+      "fall_over_10c_in_24_bars": 0.0228,
+      "rise_over_10c_in_24_bars": 0.0048,
+      "fill_bar_under_100_usd": 0.47
+    },
+    "below_-0.5": {
+      "fwd24": {
+        "n": 663,
+        "matches": 64,
+        "mean": 0.00561,
+        "ci95": [
+          -0.00517,
+          0.01837
+        ]
+      },
+      "fwd_payoff": {
+        "n": 663,
+        "matches": 64,
+        "mean": 0.22297,
+        "ci95": [
+          0.00301,
+          0.40797
+        ]
+      },
+      "markets": 64,
+      "mean_entry": 0.267,
+      "share_of_markets_settling_at_0": 0.75,
+      "fall_over_10c_in_24_bars": 0.0,
+      "rise_over_10c_in_24_bars": 0.0633,
+      "fill_bar_under_100_usd": 0.409
+    },
+    "near_zero": {
+      "fwd24": {
+        "n": 1896,
+        "matches": 324,
+        "mean": -0.00031,
+        "ci95": [
+          -0.0059,
+          0.00558
+        ]
+      },
+      "fwd_payoff": {
+        "n": 1896,
+        "matches": 324,
+        "mean": -0.04995,
+        "ci95": [
+          -0.10901,
+          0.01558
+        ]
+      },
+      "markets": 389,
+      "mean_entry": 0.425,
+      "share_of_markets_settling_at_0": 0.589,
+      "fall_over_10c_in_24_bars": 0.02,
+      "rise_over_10c_in_24_bars": 0.0185,
+      "fill_bar_under_100_usd": 0.624
+    }
+  }
+}

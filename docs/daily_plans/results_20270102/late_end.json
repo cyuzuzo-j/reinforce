@@ -1,0 +1,66 @@
+{
+  "dev0102": {
+    "decided_at_end": 0.065,
+    "leagues_over_half": {
+      "swe2": {
+        "size": 1,
+        "mean": 1.0
+      }
+    },
+    "markets_in_them": 1,
+    "fwd24_sd_without_them": 0.0481,
+    "fwd24_slope_without_them": {
+      "slope": -0.0013,
+      "ci95": [
+        -0.0085,
+        0.0057
+      ]
+    }
+  },
+  "test0102": {
+    "decided_at_end": 0.101,
+    "leagues_over_half": {
+      "aze1": {
+        "size": 3,
+        "mean": 1.0
+      },
+      "bul": {
+        "size": 5,
+        "mean": 1.0
+      },
+      "clf": {
+        "size": 6,
+        "mean": 0.833
+      },
+      "cwbb": {
+        "size": 6,
+        "mean": 0.667
+      },
+      "cze1": {
+        "size": 3,
+        "mean": 0.667
+      },
+      "fpd": {
+        "size": 2,
+        "mean": 1.0
+      },
+      "par1": {
+        "size": 1,
+        "mean": 1.0
+      },
+      "serc": {
+        "size": 1,
+        "mean": 1.0
+      }
+    },
+    "markets_in_them": 27,
+    "fwd24_sd_without_them": 0.0756,
+    "fwd24_slope_without_them": {
+      "slope": -0.0109,
+      "ci95": [
+        -0.032,
+        0.0056
+      ]
+    }
+  }
+}
