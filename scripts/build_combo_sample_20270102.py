@@ -141,7 +141,7 @@ def write_split(name: str, drawn: pd.DataFrame, con: duckdb.DuckDBPyConnection, 
     con.register("keep", keep[["market_id"]])
     trades = con.execute("""
         SELECT market_id, datetime, price, usd_amount, token_amount, side FROM t
-        SEMI JOIN keep USING (market_id) WHERE NOT late OR back = 1
+        SEMI JOIN keep USING (market_id)
         ORDER BY market_id, block_number, log_index""").fetch_df()
     legs = con.execute("""SELECT market_id, datetime, needs_yes FROM legs
                           SEMI JOIN keep USING (market_id) ORDER BY market_id, datetime""").fetch_df()
@@ -161,14 +161,16 @@ def open_tables(raw: Path, markets: pd.DataFrame, combos: str) -> duckdb.DuckDBP
     con = duckdb.connect()
     con.execute("SET timezone = 'UTC'")
     con.register("m", markets[["market_id", "end_date"]])
+    # After the scheduled end only the last trade is needed, to know when a market really finished.
     con.execute("""
         CREATE TABLE t AS
-        SELECT m.market_id, to_timestamp(q.timestamp) AS datetime, price, usd_amount, token_amount,
-               side, block_number, log_index, to_timestamp(q.timestamp) > end_date AS late,
-               row_number() OVER (PARTITION BY m.market_id, late
-                                  ORDER BY block_number DESC, log_index DESC) AS back
-        FROM read_parquet($1) q JOIN m ON CAST(q.market_id AS VARCHAR) = m.market_id""",
-                [f"{raw}/trades_*.parquet"])
+        WITH q AS (SELECT m.market_id, to_timestamp(q.timestamp) AS datetime, price, usd_amount,
+                          token_amount, side, block_number, log_index,
+                          to_timestamp(q.timestamp) > end_date AS late
+                   FROM read_parquet($1) q JOIN m ON CAST(q.market_id AS VARCHAR) = m.market_id),
+        last AS (SELECT unnest(arg_max(q, block_number::HUGEINT * 1000000 + log_index))
+                 FROM q WHERE late GROUP BY market_id)
+        SELECT * FROM q WHERE NOT late UNION ALL SELECT * FROM last""", [f"{raw}/trades_*.parquet"])
     # A Combo gets the time of the first known block at or after its own: never early.
     con.execute("""
         CREATE TABLE legs AS
