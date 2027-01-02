@@ -15,8 +15,9 @@ from polymarket_gym.spaces import build_observation_space, pack_observation
 class PolymarketDirectionalEnv(gym.Env):
     """Single-market YES-only directional trading env.
 
-    Action space: ``Discrete(3)`` — 0 = sell all, 1 = hold, 2 = buy all.
-    Reward: mark-to-market change in portfolio value, minus optional
+    Actions: 0 = sell all, 1 = hold, 2 + i = move to ``cfg.bet_sizes[i]`` of the account.
+    The default has one size, 1.0: buy all.
+    Reward: mark-to-market change in portfolio value (or its log, ``cfg.reward``), minus optional
     invalid-action penalty. Terminal settlement at ``feed.settlement_price()``.
 
     The env depends only on the ``MarketFeed`` and ``ExecutionVenue``
@@ -38,7 +39,7 @@ class PolymarketDirectionalEnv(gym.Env):
         self.cfg = config if config is not None else EnvConfig()
         self.feed = feed
         self.venue = venue if venue is not None else SimulatedVenue()
-        self.action_space = spaces.Discrete(3)
+        self.action_space = spaces.Discrete(2 + len(self.cfg.bet_sizes))
         self.observation_space = build_observation_space(self.cfg)
 
         self._rng: np.random.Generator = np.random.default_rng(self.cfg.seed)
@@ -98,8 +99,8 @@ class PolymarketDirectionalEnv(gym.Env):
         if self._terminated:
             raise RuntimeError("step() called on a terminated episode; call reset() first")
         action = int(action)
-        if action not in (0, 1, 2):
-            raise ValueError(f"action must be in {{0,1,2}}, got {action}")
+        if not self.action_space.contains(action):
+            raise ValueError(f"action must be in 0..{self.action_space.n - 1}, got {action}")
 
         next_bar = self.feed.advance()
         if next_bar is None:
@@ -116,7 +117,7 @@ class PolymarketDirectionalEnv(gym.Env):
 
         penalty = self._invalid_action_penalty(action, fill)
         pv_new = self._cash + self._position_tokens * next_bar.close
-        reward = (pv_new - self._pv_prev) - penalty
+        reward = self._gain(pv_new) - penalty
         self._pv_prev = pv_new
         self._last_close = next_bar.close
         self._step_count += 1
@@ -168,10 +169,17 @@ class PolymarketDirectionalEnv(gym.Env):
         if abs(self._cash) < 1e-12:
             self._cash = 0.0
 
+    def _gain(self, pv_new: float) -> float:
+        """Reward for the account moving from ``_pv_prev`` to ``pv_new``."""
+        if self.cfg.reward == "linear":
+            return pv_new - self._pv_prev
+        floor = self.cfg.log_floor * self.cfg.initial_cash
+        return float(np.log(max(pv_new, floor)) - np.log(max(self._pv_prev, floor)))
+
     def _invalid_action_penalty(self, action: int, fill: FillResult) -> float:
         if self.cfg.invalid_action_penalty == 0.0:
             return 0.0
-        is_buy_when_long = action == 2 and self._position_tokens > 0.0 and fill.tokens_delta == 0
+        is_buy_when_long = action >= 2 and self._position_tokens > 0.0 and fill.tokens_delta == 0
         is_sell_when_flat = action == 0 and self._position_tokens == 0.0 and fill.tokens_delta == 0
         if is_buy_when_long or is_sell_when_flat:
             return float(self.cfg.invalid_action_penalty)
@@ -182,11 +190,10 @@ class PolymarketDirectionalEnv(gym.Env):
         settlement = self.feed.settlement_price() if self.cfg.terminal_settlement else None
         reward = 0.0
         if settlement is not None and self._position_tokens > 0.0:
-            settle_delta = (settlement - self._last_close) * self._position_tokens
             self._cash += self._position_tokens * settlement
+            reward = self._gain(self._cash)
             self._pv_prev = self._cash
             self._position_tokens = 0.0
-            reward = settle_delta
         history = self.feed.history()
         obs = pack_observation(
             history,

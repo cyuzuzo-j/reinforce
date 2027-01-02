@@ -54,6 +54,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--fee-bps", type=float, default=10.0)
     p.add_argument("--half-spread", type=float, default=0.0, help="price units, per fill")
     p.add_argument("--no-idle-fills", action="store_true", help="no fill in bars without trades")
+    p.add_argument("--bet-sizes", type=float, nargs="+", default=[1.0],
+                   help="shares of the account the agent may hold, e.g. 0.25 0.5 1.0")
+    p.add_argument("--reward", choices=["linear", "log"], default="linear",
+                   help="use log with several bet sizes: linear favours all-in")
     p.add_argument("--invalid-action-penalty", type=float, default=0.0)
     p.add_argument("--learning-rate", type=float, default=3e-4)
     p.add_argument("--n-steps", type=int, default=2048)
@@ -105,6 +109,8 @@ def main(argv: list[str] | None = None) -> int:
         extra_features=tuple(args.extra_features),
         half_spread=args.half_spread,
         fill_idle_bars=not args.no_idle_fills,
+        bet_sizes=tuple(args.bet_sizes),
+        reward=args.reward,
     )
 
     loader = MarketLoader(markets_path, quant_path)

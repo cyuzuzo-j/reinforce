@@ -34,7 +34,8 @@ class ExecutionVenue(Protocol):
 class SimulatedVenue:
     """Fills the agent's order at next-bar open ± half_spread ± fee_bps.
 
-    Full bankroll semantics. With ``cfg.fill_idle_bars=False`` an order is dropped
+    Moves to the share of the account that the action stands for, see ``EnvConfig.bet_sizes``.
+    With ``cfg.fill_idle_bars=False`` an order is dropped
     when the next bar had no trades, because its open is only a carried-forward price.
     """
 
@@ -46,33 +47,38 @@ class SimulatedVenue:
         cash: float,
         cfg: EnvConfig,
     ) -> FillResult:
-        fee = cfg.fee_rate
         if not cfg.fill_idle_bars and next_bar.n_trades == 0:
             return FillResult.noop()
-        if action == 2 and position_tokens == 0.0 and cash > 0.0:
-            ask = min(next_bar.open + cfg.half_spread, 1.0)
-            fill_price = ask * (1.0 + fee)
-            tokens = cash / fill_price
-            fee_paid = cash * fee / (1.0 + fee)
-            return FillResult(
-                fill_price=fill_price,
-                tokens_delta=tokens,
-                cash_delta=-cash,
-                fee_paid=fee_paid,
-            )
-        if action == 0 and position_tokens > 0.0:
-            bid = max(next_bar.open - cfg.half_spread, 0.0)
-            fill_price = bid * (1.0 - fee)
-            gross = position_tokens * bid
-            proceeds = position_tokens * fill_price
-            fee_paid = gross - proceeds
-            return FillResult(
-                fill_price=fill_price,
-                tokens_delta=-position_tokens,
-                cash_delta=proceeds,
-                fee_paid=fee_paid,
-            )
-        return FillResult.noop()
+        if action == 0:
+            return self._sell(position_tokens, next_bar, cfg)
+        if action == 1:
+            return FillResult.noop()
+        held = position_tokens * next_bar.open
+        account = cash + held
+        gap = cfg.bet_sizes[action - 2] * account - held
+        if abs(gap) <= cfg.rebalance_band * account:
+            return FillResult.noop()
+        if gap > 0:
+            return self._buy(min(gap, cash), next_bar, cfg)
+        return self._sell(-gap / next_bar.open, next_bar, cfg)
+
+    @staticmethod
+    def _buy(spend: float, next_bar: Bar, cfg: EnvConfig) -> FillResult:
+        """Spend ``spend`` of cash, costs included."""
+        if spend <= 0.0:
+            return FillResult.noop()
+        fill_price = min(next_bar.open + cfg.half_spread, 1.0) * (1.0 + cfg.fee_rate)
+        return FillResult(fill_price=fill_price, tokens_delta=spend / fill_price,
+                          cash_delta=-spend, fee_paid=spend * cfg.fee_rate / (1.0 + cfg.fee_rate))
+
+    @staticmethod
+    def _sell(tokens: float, next_bar: Bar, cfg: EnvConfig) -> FillResult:
+        if tokens <= 0.0:
+            return FillResult.noop()
+        bid = max(next_bar.open - cfg.half_spread, 0.0)
+        proceeds = tokens * bid * (1.0 - cfg.fee_rate)
+        return FillResult(fill_price=bid * (1.0 - cfg.fee_rate), tokens_delta=-tokens,
+                          cash_delta=proceeds, fee_paid=tokens * bid - proceeds)
 
 
 class PolymarketCLOBVenue:

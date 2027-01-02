@@ -127,12 +127,13 @@ class VisualizationCallback(BaseCallback):
                 label="long YES",
             )
 
-        for i, (a, fp) in enumerate(zip(actions, fill_prices)):
+        changes = np.diff(positions, prepend=0.0)
+        for i, (change, fp) in enumerate(zip(changes, fill_prices)):
             if fp is None:
                 continue
-            if a == 2:
+            if change > 0:
                 ax_top.scatter(i, fp, marker="^", color="green", s=60, zorder=5)
-            elif a == 0:
+            elif change < 0:
                 ax_top.scatter(i, fp, marker="v", color="red", s=60, zorder=5)
 
         ax_top.set_ylabel("price")

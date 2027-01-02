@@ -158,7 +158,9 @@ def pack_observation(
     cfg: EnvConfig,
 ) -> dict:
     window = _window_from_history(history, cfg)
-    position_frac = 1.0 if position_tokens > 0.0 else 0.0
+    # Share of the account in YES: 0 or 1 for the all-in agent.
+    invested = position_tokens > 0.0 and portfolio_value > 0.0
+    position_frac = float(1.0 - cash / portfolio_value) if invested else 0.0
     cash_frac = float(cash / cfg.initial_cash) if cfg.initial_cash > 0 else 0.0
     pv_norm = float(portfolio_value / cfg.initial_cash) if cfg.initial_cash > 0 else 0.0
     t_remaining = scheduled_time_remaining(history, scheduled_end, cfg)
